@@ -89,3 +89,19 @@ select{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding-inline-
 }
 @media(max-width:380px){.content{padding:10px!important}.panel,.card{padding:12px!important}#saPrev figure{max-width:100%!important}}
 ';var s=document.createElement('style');s.id='sa-admin-mobile';s.textContent=css;document.head.appendChild(s);})();
+
+/* Open site (no gate), new WhatsApp, final logo in header, share above overlays */
+(function(){
+var css='#leadGate,.lead-gate{display:none!important}body{overflow:auto!important}.sa-share{z-index:2147483000!important}header .brand,header .logo{display:flex;align-items:center;gap:10px}.sa-logo{height:48px!important;width:auto!important}@media(max-width:640px){.sa-logo{height:40px!important}}';
+var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+function fix(){
+ document.querySelectorAll('#leadGate,.lead-gate').forEach(function(g){g.style.display='none';g.setAttribute('aria-hidden','true')});
+ document.body.style.overflow='auto';document.documentElement.style.overflow='auto';
+ document.querySelectorAll('a[href*="201129847667"],a[href*="01129847667"]').forEach(function(a){a.href=a.href.replace(/201129847667|01129847667/g,'201032926503')});
+ document.querySelectorAll('a[href^="tel:"]').forEach(function(a){if(/1129847667/.test(a.href))a.href='tel:+201032926503'});
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=walker.nextNode()){if(n.nodeValue&&n.nodeValue.indexOf('01129847667')>-1)n.nodeValue=n.nodeValue.replace(/01129847667/g,'01032926503')}
+ var brand=document.querySelector('header a,header .brand,header .logo,.brand,.logo');
+ if(brand&&!document.querySelector('.sa-logo')){var i=document.createElement('img');i.src='logo.svg';i.alt='SHARY AQAR';i.className='sa-logo';brand.prepend(i)}
+}
+fix();setInterval(fix,1500);
+})();
