@@ -73,3 +73,33 @@ function run(){fix();share()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setInterval(run,2000);
 })();
+
+/* Final logo professionally everywhere; share inline in header/footer, never floating */
+(function(){
+var css=[
+'.sa-share{position:static!important;inset:auto!important;bottom:auto!important;box-shadow:none!important;padding:9px 14px!important;min-height:42px!important;font-size:14px!important;flex:0 0 auto}',
+'header .sa-share{margin-inline-start:8px}',
+'.sa-logo{height:48px!important;width:auto!important;max-width:170px;object-fit:contain;background:#fff;border-radius:12px;padding:2px}',
+'footer .sa-logo{height:56px!important;margin-bottom:12px}',
+'.login-card .sa-logo{height:64px!important;margin:0 auto 14px}',
+'.sa-brand-old{display:none!important}',
+'@media(max-width:640px){.sa-logo{height:40px!important;max-width:140px}header .sa-share{padding:8px 11px!important}.sa-share span{display:none}}'
+].join('\n');
+var s=document.createElement('style');s.id='sa-logo-share';s.textContent=css;document.head.appendChild(s);
+function makeLogo(cls){var i=document.createElement('img');i.src='logo.svg';i.alt='SHARY AQAR';i.className='sa-logo '+(cls||'');i.loading='eager';i.decoding='async';return i}
+function place(){
+ var b=document.getElementById('saShare');
+ var header=document.querySelector('header,.topbar');
+ if(b&&header&&b.parentNode!==header){header.appendChild(b)}
+ else if(b&&!header&&b.parentNode===document.body){var f=document.querySelector('footer');if(f)f.appendChild(b);else b.remove()}
+ var brand=document.querySelector('header a,header .brand,header .logo,.brand,.logo');
+ if(brand&&!brand.querySelector('.sa-logo'))brand.prepend(makeLogo());
+ if(brand){brand.querySelectorAll('svg,.brand-icon,.logo-icon').forEach(function(el){el.classList.add('sa-brand-old')})}
+ var footer=document.querySelector('footer');
+ if(footer&&!footer.querySelector('.sa-logo'))footer.prepend(makeLogo());
+ var login=document.querySelector('.login-card');
+ if(login&&!login.querySelector('.sa-logo'))login.prepend(makeLogo());
+ document.querySelectorAll('img[src*="icon-"],img[alt*="logo" i]').forEach(function(img){if(!img.classList.contains('sa-logo')){img.src='logo.svg';img.alt='SHARY AQAR';img.classList.add('sa-logo')}});
+}
+place();setInterval(place,1500);
+})();
