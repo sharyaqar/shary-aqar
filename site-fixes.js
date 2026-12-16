@@ -59,3 +59,33 @@ function run(){logo();share();images()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setInterval(function(){logo();images()},3000);
 })();
+
+/* Admin RTL mobile overflow fix (iPhone/Android): controls never wider than card */
+(function(){var css='
+#app,.content,.panel,.card,.login-card,.form-grid,.fg,.search-row,.url-add,.coords,.pw-change,#saUpload{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#app,.content{overflow-x:hidden!important}
+input,select,textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin-inline:0!important}
+input[type=checkbox],input[type=radio],input[type=file]{width:auto!important;max-width:100%!important}
+select{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding-inline-end:28px!important;background-position:left 10px center}
+[dir=rtl] select{background-position:left 10px center}
+.form-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:12px!important}
+.fg{min-width:0!important}.fg.full{grid-column:1/-1!important}
+.search-row,.url-add,.coords,.pw-change,.toolbar,.actions{display:flex!important;flex-wrap:wrap!important;gap:10px!important;min-width:0!important}
+.search-row>*,.url-add>*,.coords>*,.pw-change>*{flex:1 1 160px!important;min-width:0!important;max-width:100%!important}
+.search-row button,.url-add button,.coords button,.pw-change button{flex:0 1 auto!important}
+.table-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important}
+.flat-row{flex-wrap:wrap!important;min-width:0!important}.flat-row>*{min-width:0!important;max-width:100%!important}
+.topbar{flex-wrap:wrap!important;gap:8px!important}.tabs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important}
+.login-wrap{padding:16px!important}.login-card{width:min(400px,calc(100vw - 32px))!important;margin-inline:auto!important}
+.uploader,.drop{max-width:100%!important;overflow:hidden!important}.thumbs{display:flex!important;flex-wrap:wrap!important;gap:10px!important}.thumb{max-width:calc(50% - 5px)!important}
+#saUpload{margin:12px!important}#saUpload input,#saUpload select,#saUpload textarea{width:100%!important}#saPrev figure{max-width:calc(50% - 6px)!important}#saPrev img{width:100%!important;height:auto!important}
+@media(max-width:640px){
+ .content{padding:12px!important}.panel,.card{padding:14px!important;border-radius:14px!important}
+ .form-grid{grid-template-columns:1fr!important}.fg{grid-column:1/-1!important}
+ .search-row,.url-add,.coords,.pw-change{flex-direction:column!important;align-items:stretch!important}
+ .search-row>*,.url-add>*,.coords>*,.pw-change>*{flex:1 1 auto!important;width:100%!important}
+ .topbar h1,.topbar .title{font-size:20px!important}.btn,button{min-height:44px}
+ .thumb{max-width:calc(50% - 5px)!important}
+}
+@media(max-width:380px){.content{padding:10px!important}.panel,.card{padding:12px!important}#saPrev figure{max-width:100%!important}}
+';var s=document.createElement('style');s.id='sa-admin-mobile';s.textContent=css;document.head.appendChild(s);})();
