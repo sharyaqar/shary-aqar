@@ -1,16 +1,6 @@
-/* SHARY AQAR Service Worker v2: HTML network-first, assets cache-first. */
-const CACHE = 'sharyaqar-v2';
-const CORE = ['./', './index.html', './admin.html', './manifest.webmanifest', './logo.svg', './og-image.svg', './site-fixes.js', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()).catch(() => self.skipWaiting())); });
-self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', event => {
-  const req = event.request; if (req.method !== 'GET') return;
-  const url = new URL(req.url); if (url.origin !== self.location.origin) return;
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
-  const isFix = url.pathname.endsWith('site-fixes.js');
-  if (isPage || isFix) {
-    event.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {}); return res; }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
-    return;
-  }
-  event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {}); return res; })));
-});
+/* SHARY AQAR Service Worker v3: pages and site-fixes network-first. */
+const CACHE='sharyaqar-v3';
+const CORE=['./','./index.html','./admin.html','./manifest.webmanifest','./logo.svg','./og-image.svg','./site-fixes.js','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==self.location.origin)return;const fresh=r.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/')||u.pathname.endsWith('site-fixes.js')||u.pathname.endsWith('logo.svg')||u.pathname.endsWith('og-image.svg')||u.pathname.endsWith('manifest.webmanifest');if(fresh){e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(ca=>ca.put(r,c)).catch(()=>{});return res;}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));return;}e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(ca=>ca.put(r,c)).catch(()=>{});return res;})));});
