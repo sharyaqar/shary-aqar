@@ -1904,3 +1904,94 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
    </html>
+
+<script>
+/* SHARY AQAR admin enhancement: only sharyaqar@gmail.com (existing ADMIN_EMAILS + firestore.rules), easy clients cards, compressed unit image upload via Firebase Storage / Cloudflare Worker / Google Drive link. Compression runs in-browser BEFORE any upload: max 1600px, WebP/JPEG, quality stepped down to target size. */
+(function(){
+var ADMIN='sharyaqar@gmail.com';var items=[];
+function kb(n){return Math.round(n/1024)+' KB'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function compress(file,target){
+ var bmp=await createImageBitmap(file).catch(function(){return null});
+ var img=bmp;if(!img){img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ var w=img.width,h=img.height,scale=Math.min(1,1600/Math.max(w,h));
+ var canvas=document.createElement('canvas');canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+ var type='image/webp',q=0.85,blob=null;
+ for(var i=0;i<8;i++){blob=await new Promise(function(r){canvas.toBlob(r,type,q)});if(!blob||blob.type!==type){type='image/jpeg';blob=await new Promise(function(r){canvas.toBlob(r,type,q)})}if(blob.size<=target||q<=0.45)break;q-=0.08}
+ var ext=type==='image/webp'?'webp':'jpg';
+ var out=new File([blob],file.name.replace(/\.[^.]+$/,'')+'-compressed.'+ext,{type:type});
+ return{file:out,url:URL.createObjectURL(blob),w:canvas.width,h:canvas.height,orig:file.size,size:blob.size};
+}
+function panel(){
+ if(document.getElementById('saUpload'))return;
+ var app=document.getElementById('app');if(!app||app.hidden)return;
+ var d=document.createElement('section');d.id='saUpload';d.style.cssText='margin:18px;padding:18px;border:3px solid #FFD400;border-radius:16px;background:#fffdf0;color:#191919;font-family:system-ui,Arial';
+ d.innerHTML='<h2 style="margin:0 0 6px">Unit images — compress &amp; upload</h2><p style="margin:0 0 12px;color:#555">Admin only: '+ADMIN+'. Images are compressed in your browser before upload (max 1600px, target 450 KB for Firestore / 800 KB for Storage &amp; Cloudflare).</p>'+
+ '<label>Upload to <select id="saDest"><option value="storage">Firebase Storage (recommended)</option><option value="firestore">Firestore embedded (small, no Storage needed)</option><option value="cloudflare">Cloudflare Worker / R2 / Images</option><option value="drive">Google Drive (link / download compressed)</option></select></label> '+
+ '<label>Unit code <input id="saUnit" placeholder="e.g. A-101" style="padding:8px"></label><br><br>'+
+ '<input id="saFiles" type="file" accept="image/*" multiple> <button id="saGo" style="background:#FFD400;border:0;padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer">Compress &amp; upload</button> '+
+ '<button id="saCards" style="padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer">Easy clients view</button>'+
+ '<div id="saCf" hidden style="margin-top:10px"><label>Cloudflare upload Worker URL <input id="saCfUrl" size="52" placeholder="https://shary-aqar-upload.<account>.workers.dev/upload"></label><p style="color:#555">Worker code: cloudflare-upload-worker.js in this repo. It must verify the Firebase ID token / admin email before accepting files.</p></div>'+
+ '<div id="saDrive" hidden style="margin-top:10px"><label>Google Drive share link / file ID <input id="saDriveLink" size="52" placeholder="https://drive.google.com/file/d/FILE_ID/view"></label> <button id="saDriveAdd">Add Drive image</button><p style="color:#555">Or compress files here, download them, upload to Drive, share “anyone with link”, then paste links. Direct Drive upload needs a Google OAuth client ID (see ADMIN-UPLOAD.md).</p></div>'+
+ '<div id="saPrev" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"></div><p id="saMsg"></p><label>Image URLs for this unit (copy into unit images / save with unit)<br><textarea id="saUrls" rows="4" style="width:100%"></textarea></label>';
+ app.appendChild(d);
+ var dest=d.querySelector('#saDest');dest.value=localStorage.getItem('saDest')||'storage';
+ function sync(){localStorage.setItem('saDest',dest.value);d.querySelector('#saCf').hidden=dest.value!=='cloudflare';d.querySelector('#saDrive').hidden=dest.value!=='drive'}
+ dest.onchange=sync;sync();
+ d.querySelector('#saCfUrl').value=localStorage.getItem('saCfUrl')||'';
+ d.querySelector('#saCards').onclick=function(){document.body.classList.toggle('sa-cards');clientsCards()};
+ d.querySelector('#saDriveAdd').onclick=function(){var v=d.querySelector('#saDriveLink').value.trim();var m=v.match(/\/d\/([\w-]+)/)||v.match(/id=([\w-]+)/);var id=m?m[1]:v;if(!id)return;addUrl('https://drive.google.com/thumbnail?id='+id+'&sz=w1600');msg('Drive image added.')};
+ d.querySelector('#saGo').onclick=upload;
+}
+function msg(t){var m=document.getElementById('saMsg');if(m)m.textContent=t}
+function addUrl(u){var t=document.getElementById('saUrls');t.value=(t.value?t.value+'\n':'')+u;
+ document.querySelectorAll('textarea,input').forEach(function(el){if(/image|photo|صور/i.test(el.placeholder||el.name||el.id||'')&&el.id!=='saUrls'){el.value=(el.value?el.value+'\n':'')+u;el.dispatchEvent(new Event('input',{bubbles:true}))}})}
+async function upload(){
+ var files=[].slice.call(document.getElementById('saFiles').files||[]);if(!files.length){msg('Choose unit images first.');return}
+ var dest=document.getElementById('saDest').value,unit=(document.getElementById('saUnit').value||'unit').replace(/[^\w-]/g,'-');
+ var target=dest==='firestore'?450*1024:800*1024;items=[];document.getElementById('saPrev').innerHTML='';
+ for(var i=0;i<files.length;i++){
+  msg('Compressing '+(i+1)+'/'+files.length+'…');
+  var c=await compress(files[i],target);items.push(c);
+  var fig=document.createElement('figure');fig.style.cssText='margin:0;width:180px';
+  fig.innerHTML='<img src="'+c.url+'" style="width:180px;height:120px;object-fit:cover;border-radius:10px"><figcaption style="font-size:12px">'+esc(c.file.name)+'<br>'+kb(c.orig)+' → '+kb(c.size)+' · '+c.w+'×'+c.h+'<br><a download="'+esc(c.file.name)+'" href="'+c.url+'">Download compressed</a></figcaption>';
+  document.getElementById('saPrev').appendChild(fig);
+ }
+ msg('Compressed. Uploading via '+dest+'…');
+ try{
+  for(var j=0;j<items.length;j++){
+   var c2=items[j],url='';
+   if(dest==='firestore'){url=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(c2.file)})}
+   else if(dest==='storage'){
+     var storageMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js');
+     var appMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+     var app=appMod.getApps()[0];if(!app)throw new Error('Firebase app not ready — sign in first.');
+     var ref=storageMod.ref(storageMod.getStorage(app),'units/'+unit+'/'+Date.now()+'-'+c2.file.name);
+     await storageMod.uploadBytes(ref,c2.file,{contentType:c2.file.type,customMetadata:{admin:ADMIN,unit:unit}});
+     url=await storageMod.getDownloadURL(ref);
+   }else if(dest==='cloudflare'){
+     var endpoint=document.getElementById('saCfUrl').value.trim();if(!endpoint)throw new Error('Enter the Cloudflare Worker upload URL.');localStorage.setItem('saCfUrl',endpoint);
+     var fd=new FormData();fd.append('file',c2.file);fd.append('unit',unit);
+     var headers={};try{var authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');var u=authMod.getAuth().currentUser;if(u)headers.Authorization='Bearer '+(await u.getIdToken())}catch(e){}
+     var resp=await fetch(endpoint,{method:'POST',body:fd,headers:headers});var data=await resp.json().catch(function(){return{}});
+     if(!resp.ok||!data.url)throw new Error(data.error||('Cloudflare upload failed '+resp.status));url=data.url;
+   }else if(dest==='drive'){msg('Compressed files are ready above — download, upload to Google Drive, share link, then Add Drive image.');return}
+   addUrl(url);msg('Uploaded '+(j+1)+'/'+items.length+' ✓');
+  }
+  msg('Done ✓ Image URLs are in the box below — save the unit to attach them.');
+ }catch(e){msg('Upload error: '+(e.message||e)+' — compressed previews/downloads above still work. Check storage.rules / Worker / sign-in as '+ADMIN+'.')}
+}
+function clientsCards(){
+ document.querySelectorAll('table').forEach(function(t){t.style.display=document.body.classList.contains('sa-cards')?'block':''});
+ if(!document.body.classList.contains('sa-cards'))return;
+ var rows=[].slice.call(document.querySelectorAll('table tbody tr'));if(!rows.length){msg('Open Clients / Leads first, then Easy clients view.');return}
+ rows.forEach(function(r){r.style.cssText='display:block;border:2px solid #FFD400;border-radius:14px;margin:10px 0;padding:12px;background:#fff';
+  [].slice.call(r.cells).forEach(function(c){c.style.display='block';c.style.border='0';c.style.padding='3px 0';
+   var phone=(c.textContent.match(/01\d{9}/)||[])[0];
+   if(phone&&!c.querySelector('a')){c.innerHTML=esc(c.textContent)+' <a href="tel:'+phone+'">Call</a> · <a target="_blank" href="https://wa.me/20'+phone.slice(1)+'">WhatsApp</a>'}})});
+}
+var style=document.createElement('style');style.textContent='body.sa-cards table thead{display:none}';document.head.appendChild(style);
+setInterval(panel,1200);document.addEventListener('DOMContentLoaded',panel);
+})();
+</script>
