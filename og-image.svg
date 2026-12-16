@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#ffffff"/><rect width="1200" height="630" fill="#FFF3B0" opacity="0.65"/>
+<rect x="70" y="70" width="210" height="210" rx="42" fill="#FFD400"/>
+<path d="M175 105 L240 168 H218 V242 H192 V198 H158 V242 H132 V168 H110 Z" fill="#191919"/><circle cx="175" cy="182" r="10" fill="#FFD400"/>
+<text x="320" y="185" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="900" fill="#191919">SHARY AQAR</text>
+<text x="323" y="255" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="700" fill="#444444">October &amp; Sheikh Zayed Real Estate</text>
+<rect x="323" y="285" width="220" height="14" rx="7" fill="#FFD400"/>
+<text x="70" y="420" font-family="Arial,Helvetica,sans-serif" font-size="52" font-weight="900" fill="#191919">Buy · Rent · Sell</text>
+<text x="70" y="500" font-family="Arial,Helvetica,sans-serif" font-size="42" fill="#333333">Open listings — no sign-up gate</text>
+<rect x="70" y="535" width="430" height="64" rx="32" fill="#191919"/>
+<text x="105" y="579" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="800" fill="#FFD400">WhatsApp 01032926503</text>
+</svg>
