@@ -182,3 +182,5 @@ place();setInterval(place,1500);
 '.wa-float{background:#25d366!important;color:#fff!important;border:3px solid #fff!important;box-shadow:0 8px 22px rgba(0,0,0,.25)!important}',
 '@media(max-width:640px){.sa-share{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important}header nav a,.main-nav a{padding:8px 11px!important}}'
 ].join('\n');var s=document.createElement('style');s.id='sa-fixes-v12';s.textContent=css;document.head.appendChild(s);function fix(){var b=document.getElementById('saShare');if(b){b.setAttribute('aria-label','Share SHARY AQAR');b.title='Share';var host=document.querySelector('.header-actions');if(host&&b.parentNode!==host)host.appendChild(b);}}fix();setInterval(fix,800);})();
+/* v13: remove share icon/button entirely site-wide */
+(function(){var s=document.createElement('style');s.id='sa-fixes-v13';s.textContent='#saShare,.sa-share{display:none!important;visibility:hidden!important;pointer-events:none!important}';document.head.appendChild(s);function kill(){document.querySelectorAll('#saShare,.sa-share').forEach(function(b){b.remove();});}kill();setInterval(kill,300);})();
