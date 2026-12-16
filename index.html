@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHARY AQAR | October & Sheikh Zayed Real Estate</title>
+<meta name="description" content="SHARY AQAR - buy and rent homes in 6th of October and Sheikh Zayed. Open listings, no sign-up gate. WhatsApp 01032926503.">
+<style>
+:root{--y:#FFD400;--y2:#FFF3B0;--ink:#191919;--mut:#666;--line:#eee3a3}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}header{position:sticky;top:0;background:#fff;border-bottom:3px solid var(--y);z-index:9}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:28px;padding:16px 20px}
+.logo{font-weight:900;font-size:26px;letter-spacing:.5px}.logo span{background:var(--y);padding:2px 8px;border-radius:6px}
+.nav nav{display:flex;gap:22px;font-weight:600}.sp{flex:1}.wa{background:var(--y);padding:11px 18px;border-radius:999px;font-weight:800}
+.hero{background:linear-gradient(180deg,var(--y2),#fff);padding:64px 20px 40px;text-align:center}
+.hero h1{font-size:clamp(34px,6vw,62px);margin:0 0 12px}.hero p{color:var(--mut);font-size:19px;margin:0 auto 28px;max-width:680px}
+.search{max-width:920px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.08);padding:14px;text-align:left}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{border:0;background:#f4f4f4;padding:10px 22px;border-radius:999px;font-weight:800;cursor:pointer}.tabs button.on{background:var(--y)}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px}input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fff}
+.go{background:var(--ink);color:var(--y);border:0;border-radius:10px;padding:0 26px;font-weight:900;cursor:pointer}
+main{max-width:1180px;margin:auto;padding:34px 20px 70px}h2{font-size:30px;margin:26px 0 6px}.sub{color:var(--mut);margin:0 0 20px}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.area{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fffdf0}.area b{font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}.card{border:1px solid #eee;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.ph{height:170px;background:linear-gradient(135deg,var(--y),#fff7cc 55%,#e8e8e8);display:flex;align-items:flex-end;padding:14px}.badge{background:var(--ink);color:var(--y);font-weight:800;padding:5px 10px;border-radius:999px;font-size:13px}
+.bd{padding:16px}.price{font-size:22px;font-weight:900}.ttl{font-weight:800;margin:6px 0}.meta{color:var(--mut);font-size:14px;line-height:1.6}
+.cta{display:block;text-align:center;background:var(--y);font-weight:900;padding:12px;border-radius:10px;margin-top:14px}
+.cta2{background:#fff;border:2px solid var(--y)}
+footer{background:var(--ink);color:#fff;padding:40px 20px;text-align:center}footer .logo span{color:var(--ink)}
+.float{position:fixed;right:18px;bottom:18px;background:#25D366;color:#fff;font-weight:900;padding:14px 20px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.25);z-index:10}
+.empty{color:var(--mut);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+@media(max-width:820px){.row{grid-template-columns:1fr 1fr}.go{padding:13px}.nav nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="logo" href="#">SHARY <span>AQAR</span></a><nav><a href="#listings">Buy</a><a href="#listings">Rent</a><a href="#areas">Areas</a><a href="#contact">Contact</a></nav><div class="sp"></div><a class="wa" href="https://wa.me/201032926503" target="_blank" rel="noopener">WhatsApp 01032926503</a></div></header>
+<section class="hero"><h1>Find your home in October<br>&amp; Sheikh Zayed</h1><p>Buy and rent apartments, villas and townhouses. Browse everything openly — no sign-up, no gate. Talk to us directly on WhatsApp.</p>
+<div class="search"><div class="tabs"><button id="tBuy" class="on" onclick="setMode('sale')">Buy</button><button id="tRent" onclick="setMode('rent')">Rent</button></div>
+<div class="row"><input id="q" placeholder="Search compound, area or keyword" oninput="render()"><select id="area" onchange="render()"><option value="">All areas</option><option>6th of October</option><option>Sheikh Zayed</option><option>New Zayed</option><option>October Gardens</option></select><select id="type" onchange="render()"><option value="">All types</option><option>Apartment</option><option>Villa</option><option>Townhouse</option><option>Duplex</option><option>Penthouse</option></select><select id="beds" onchange="render()"><option value="0">Any beds</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><button class="go" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">Search</button></div></div></section>
+<main>
+<section id="areas"><h2>Explore areas</h2><p class="sub">West Cairo specialists — October and Zayed only, done properly.</p><div class="areas">
+<div class="area"><b>6th of October</b><p class="meta">Palm Hills, O West, Mountain View iCity, Badya and more.</p></div>
+<div class="area"><b>Sheikh Zayed</b><p class="meta">Beverly Hills, Allegria, ZED West, Rabwa and more.</p></div>
+<div class="area"><b>New Zayed</b><p class="meta">New launches and resale opportunities west of Zayed.</p></div>
+</div></section>
+<section id="listings"><h2 id="lTitle">Homes for sale</h2><p class="sub" id="count"></p><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>No matches yet. <a href="https://wa.me/201032926503" target="_blank" rel="noopener"><b>Ask us on WhatsApp</b></a> and we will find it for you.</div></section>
+<section id="contact"><h2>Sell or rent your home with SHARY AQAR</h2><p class="sub">Send us the details and photos on WhatsApp and we will list it here.</p><a class="wa" href="https://wa.me/201032926503?text=I%20want%20to%20list%20my%20property%20with%20SHARY%20AQAR" target="_blank" rel="noopener">List my property — 01032926503</a></section>
+</main>
+<footer><div class="logo">SHARY <span>AQAR</span></div><p>6th of October &amp; Sheikh Zayed · Buy · Rent · <a href="https://wa.me/201032926503">WhatsApp 01032926503</a></p></footer>
+<a class="float" href="https://wa.me/201032926503" target="_blank" rel="noopener">WhatsApp us</a>
+<script>
+// Listings are edited here for now; Firebase project: shary-aqar (sharyaqar@gmail.com)
+const LISTINGS=[
+{mode:'sale',title:'Apartment in Palm Hills October',area:'6th of October',type:'Apartment',beds:3,baths:2,size:165,price:'EGP 8,500,000'},
+{mode:'sale',title:'Townhouse in O West',area:'6th of October',type:'Townhouse',beds:4,baths:4,size:230,price:'EGP 14,900,000'},
+{mode:'sale',title:'Villa in Beverly Hills',area:'Sheikh Zayed',type:'Villa',beds:5,baths:5,size:420,price:'EGP 32,000,000'},
+{mode:'sale',title:'Apartment in ZED West',area:'Sheikh Zayed',type:'Apartment',beds:2,baths:2,size:130,price:'EGP 9,750,000'},
+{mode:'sale',title:'Duplex in Mountain View iCity October',area:'6th of October',type:'Duplex',beds:3,baths:3,size:190,price:'EGP 10,400,000'},
+{mode:'sale',title:'Penthouse in Allegria',area:'Sheikh Zayed',type:'Penthouse',beds:4,baths:4,size:280,price:'EGP 21,500,000'},
+{mode:'rent',title:'Apartment for rent in Beverly Hills',area:'Sheikh Zayed',type:'Apartment',beds:3,baths:2,size:160,price:'EGP 45,000 / month'},
+{mode:'rent',title:'Apartment for rent in Palm Hills October',area:'6th of October',type:'Apartment',beds:2,baths:2,size:125,price:'EGP 28,000 / month'},
+{mode:'rent',title:'Villa for rent in Rabwa',area:'Sheikh Zayed',type:'Villa',beds:4,baths:4,size:350,price:'EGP 95,000 / month'},
+{mode:'rent',title:'Townhouse for rent in O West',area:'6th of October',type:'Townhouse',beds:3,baths:3,size:205,price:'EGP 55,000 / month'}
+];
+let mode='sale';
+function setMode(m){mode=m;document.getElementById('tBuy').classList.toggle('on',m==='sale');document.getElementById('tRent').classList.toggle('on',m==='rent');document.getElementById('lTitle').textContent=m==='sale'?'Homes for sale':'Homes for rent';render()}
+function render(){const q=document.getElementById('q').value.toLowerCase(),a=document.getElementById('area').value,t=document.getElementById('type').value,b=+document.getElementById('beds').value;
+const out=LISTINGS.filter(x=>x.mode===mode&&(!a||x.area===a)&&(!t||x.type===t)&&x.beds>=b&&(x.title+' '+x.area+' '+x.type).toLowerCase().includes(q));
+document.getElementById('count').textContent=out.length+' listing'+(out.length===1?'':'s')+' · prices confirmed on WhatsApp';
+document.getElementById('empty').hidden=out.length>0;
+document.getElementById('grid').innerHTML=out.map(x=>`<article class="card"><div class="ph"><span class="badge">${x.mode==='sale'?'For sale':'For rent'}</span></div><div class="bd"><div class="price">${x.price}</div><div class="ttl">${x.title}</div><div class="meta">${x.area} · ${x.type}<br>${x.beds} beds · ${x.baths} baths · ${x.size} m²</div><a class="cta" target="_blank" rel="noopener" href="https://wa.me/201032926503?text=${encodeURIComponent('Hi SHARY AQAR, I am interested in: '+x.title+' ('+x.price+')')}">WhatsApp 01032926503</a></div></article>`).join('')}
+render();
+</script>
+</body>
+</html>
