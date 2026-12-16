@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>SHARY AQAR migration</title></head>
+<body>
+<h1>نقل وحدة A-101</h1>
+<button id="go">تسجيل دخول الأدمن ونقل الوحدة</button>
+<pre id="out">جاهز</pre>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+const oldConfig = {apiKey:"AIzaSyDTsz1c9P0EttchIOxRoYaZkPnhe0DGWUc",authDomain:"shari-aqar.firebaseapp.com",projectId:"shari-aqar",storageBucket:"shari-aqar.firebasestorage.app",messagingSenderId:"478665423413",appId:"1:478665423413:web:c38161d8d880ccce158f7c"};
+const newConfig = {apiKey:"AIzaSyC1jm_PuWBIH_iyh8CRuE3bTNdOfHQqLkU",authDomain:"shary-aqar.firebaseapp.com",projectId:"shary-aqar",storageBucket:"shary-aqar.firebasestorage.app",messagingSenderId:"688387890723",appId:"1:688387890723:web:695b382e95fd8e2c7fdb96"};
+const oldApp = initializeApp(oldConfig, 'old');
+const newApp = initializeApp(newConfig, 'new');
+const out = document.getElementById('out');
+document.getElementById('go').onclick = async () => {
+  try {
+    out.textContent = 'تسجيل الدخول...';
+    const auth = getAuth(newApp);
+    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+    if (cred.user.email !== 'sharyaqar@gmail.com') { out.textContent = 'ERROR wrong admin: ' + cred.user.email; return; }
+    out.textContent = 'قراءة الوحدة من المشروع القديم...';
+    const snap = await getDoc(doc(getFirestore(oldApp), 'properties', 'A-101'));
+    if (!snap.exists()) { out.textContent = 'ERROR old A-101 not found'; return; }
+    const data = snap.data();
+    data.updatedAt = serverTimestamp();
+    await setDoc(doc(getFirestore(newApp), 'properties', 'A-101'), data);
+    const check = await getDoc(doc(getFirestore(newApp), 'properties', 'A-101'));
+    out.textContent = 'SUCCESS migrated A-101 images=' + ((check.data().images || []).length);
+  } catch (e) { out.textContent = 'ERROR ' + (e.code || '') + ' ' + e.message; }
+};
+</script>
+</body></html>
