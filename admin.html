@@ -492,7 +492,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </div>
         <div class="fg">
           <label for="fPrice">السعر (ج.م) <span>*</span></label>
-          <input id="fPrice" type="number" min="0" step="any" inputmode="numeric" required placeholder="4850000" />
+          <input id="fPrice" type="number" min="0" step="any" inputmode="decimal" required title="اكتب 5.6 لو السعر 5.6 مليون، أو الرقم كامل 5600000" placeholder="4850000" />
         </div>
         <div class="fg">
           <label for="fArea">المساحة (م²)</label>
@@ -516,7 +516,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <datalist id="districtList"></datalist>
         </div>
         <div class="fg full">
-          <label for="fAddress">العنوان بالتفصيل</label>
+          <label for="fCompound">الكمبوند</label><input id="fCompound" placeholder="مثال: تيامو سيتي" /><label for="fAddress">العنوان بالتفصيل</label>
           <input id="fAddress" placeholder="الحي الأول، الشيخ زايد، الجيزة" />
         </div>
         <div class="fg full">
@@ -786,23 +786,23 @@ function safeMapsUrl(v) {
   return u.href;
 }
 
-function normalizeFlat(raw) {
+function normalizePrice(v, purpose) { const n = toNumber(v); if (!(n > 0)) return 0; if (n < 1000) return Math.round(n * (purpose === 'إيجار' ? 1000 : (n < 100 ? 1000000 : 1000))); return Math.round(n); } function normalizeFlat(raw) { raw = raw || {}; const purpose = /ايجار|إيجار|rent/i.test(raw.purpose) ? 'إيجار' : 'بيع';
   const f = {
     id: String(raw.id || '').trim(),
     title: String(raw.title || '').trim(),
-    purpose: /ايجار|إيجار|rent/i.test(raw.purpose) ? 'إيجار' : 'بيع',
-    type: String(raw.type || 'شقة').trim() || 'شقة',
-    price: toNumber(raw.price),
-    area: toNumber(raw.area),
-    rooms: toNumber(raw.rooms),
-    baths: toNumber(raw.baths),
+    purpose: purpose,
+    type: String(raw.type || raw.category || 'شقة').trim() || 'شقة',
+    price: normalizePrice(raw.price, purpose),
+    area: toNumber(raw.area || raw.size),
+    rooms: toNumber(raw.rooms || raw.bedrooms || raw.beds),
+    baths: toNumber(raw.baths || raw.bathrooms),
     floor: toNumber(raw.floor),
-    district: String(raw.district || '').trim(),
-    address: String(raw.address || '').trim(),
+    district: String(raw.district || raw.city || '').trim(), compound: String(raw.compound || raw.compoundName || '').trim(),
+    address: String(raw.address || raw.location || '').trim(),
     lat: toNumber(raw.lat),
     lng: toNumber(raw.lng),
     mapsUrl: safeMapsUrl(raw.mapsUrl),
-    description: String(raw.description || '').trim(),
+    description: String(raw.description || raw.desc || '').trim(),
     images: Array.isArray(raw.images) ? raw.images.flatMap(x=>splitImages(x)) : splitImages(raw.images),
     phone: String(raw.phone || '').trim(),
     whatsapp: String(raw.whatsapp || '').trim(),
@@ -818,7 +818,7 @@ function normalizeFlat(raw) {
 function formatPrice(flat) {
   const n = Number(flat.price || 0);
   const cur = (window.CONFIG && CONFIG.currency) || 'ج.م';
-  const txt = n.toLocaleString('en-US');
+  if (!(n > 0)) return 'السعر عند التواصل'; const txt = Math.round(n).toLocaleString('en-US');
   return flat.purpose === 'إيجار' ? txt + ' ' + cur + ' / شهر' : txt + ' ' + cur;
 }
 
@@ -1481,7 +1481,7 @@ const Data = (function () {
     $('#fBaths').value = f.baths || '';
     $('#fFloor').value = f.floor || '';
     $('#fDistrict').value = f.district || '';
-    $('#fAddress').value = f.address || '';
+    $('#fCompound').value = f.compound || ''; $('#fAddress').value = f.address || '';
     $('#fDesc').value = f.description || '';
     $('#fPhone').value = f.phone || '';
     $('#fWa').value = f.whatsapp || '';
@@ -1541,7 +1541,7 @@ const Data = (function () {
       baths: Number($('#fBaths').value || 0),
       floor: Number($('#fFloor').value || 0),
       district: $('#fDistrict').value.trim(),
-      address: $('#fAddress').value.trim(),
+      compound: $('#fCompound').value.trim(), address: $('#fAddress').value.trim(),
       lat: Number($('#fLat').value || 0),
       lng: Number($('#fLng').value || 0),
       mapsUrl: safeMapsUrl($('#fMapsUrl').value.trim()),
