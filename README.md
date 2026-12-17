@@ -1,5 +1,5 @@
-# shary-aqar
-SHARY AQAR - real estate in 6th of October &amp; Sheikh Zayed. Buy and rent, open site, WhatsApp 01032926503.
+# شاري عقارات أكتوبر والشيخ زايد
+شاري عقارات أكتوبر والشيخ زايد — شقق وفلل ومكاتب للبيع والإيجار في أكتوبر والشيخ زايد. واتساب 01032926503.
 
 ## Live
 - GitHub Pages: https://sharyaqar.github.io/shary-aqar/
