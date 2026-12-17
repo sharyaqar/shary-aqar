@@ -1318,9 +1318,9 @@ function toNumber(v) {
   return isNaN(n) ? 0 : n;
 }
 
-function splitImages(v) {
+window.imgFallback=function(el,ph){const m=(el.src||'').match(/[?&]id=([\w-]+)/);if(m&&!el.dataset.driveFallback){el.dataset.driveFallback='1';el.referrerPolicy='no-referrer';el.src='https://lh3.googleusercontent.com/d/'+m[1]+'=w1600';return;}el.onerror=null;el.src=ph;};function splitImages(v) {
   if (!v) return [];
-  return String(v).split(/[\n|]+/).map(s => s.trim()).filter(Boolean).map(s=>{const m=s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':s});
+  return String(v).split(/[\n|]+/).map(s => s.trim()).filter(Boolean).map(s=>{const m=s.match(/(?:drive|docs)\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|(?:open|uc|thumbnail)\?[^#]*\bid=)([\w-]+)/)||s.match(/drive\.usercontent\.google\.com\/download\?[^#]*\bid=([\w-]+)/)||s.match(/googleusercontent\.com\/d\/([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':s});
 }
 
 /* لينك خرائط جوجل: بنقبله بس لو لينك خرائط فعلاً، غير كده بيرجع فاضي
@@ -1873,7 +1873,7 @@ function waLink(flat) {
     return `
       <article class="card" data-id="${escapeHtml(f.id)}">
         <div class="card-media" data-open>
-          <img src="${escapeHtml(img)}" alt="${escapeHtml(f.title)}" loading="lazy" onerror="this.src='${PLACEHOLDER}'">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(f.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">
           <div class="card-badges">
             <span class="badge cat">${escapeHtml(f.type)}</span>
             <span class="badge gold">${escapeHtml(f.purpose)}</span>
@@ -2080,7 +2080,7 @@ function waLink(flat) {
       const m = L.marker([f.lat, f.lng], { icon: pinIcon(false), title: f.title }).addTo(map);
       m.bindPopup(
         '<div style="min-width:170px">' +
-        '<img src="' + escapeHtml(f.images[0] || PLACEHOLDER) + '" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px">' +
+        '<img src="' + escapeHtml(f.images[0] || PLACEHOLDER) + '" referrerpolicy="no-referrer" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px">' +
         '<b style="font-size:.85rem">' + escapeHtml(f.title || (f.type + ' — كود ' + f.id)) + '</b><br>' +
         '<span style="color:#8a6d24;font-weight:700;font-size:.8rem">' + escapeHtml(formatPrice(f)) + '</span><br><span style="font-size:.78rem">' + escapeHtml(locationText(f)) + '</span><br>' +
         '<button class="popup-btn" data-popup-id="' + escapeHtml(f.id) + '">التفاصيل</button></div>'
@@ -2105,7 +2105,7 @@ function waLink(flat) {
     }
     ul.innerHTML = items.map(f => `
       <li><button data-mapid="${escapeHtml(f.id)}">
-        <img src="${escapeHtml(f.images[0] || PLACEHOLDER)}" alt="" onerror="this.src='${PLACEHOLDER}'">
+        <img src="${escapeHtml(f.images[0] || PLACEHOLDER)}" alt="" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">
         <span><span class="ml-t">${escapeHtml(f.title || (f.type + ' — كود ' + f.id))}</span><span class="ml-p">${escapeHtml(formatPrice(f))} — ${escapeHtml(locationText(f))}</span></span>
       </button></li>`).join('');
     ul.querySelectorAll('[data-mapid]').forEach(b => {
@@ -2129,7 +2129,7 @@ function waLink(flat) {
 
     const imgs = f.images.length ? f.images : [PLACEHOLDER];
     $('#galleryTrack').innerHTML = imgs.map(src =>
-      `<img src="${escapeHtml(src)}" alt="${escapeHtml(f.title)}" onerror="this.src='${PLACEHOLDER}'">`).join('');
+      `<img src="${escapeHtml(src)}" alt="${escapeHtml(f.title)}" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">`).join('');
     $('#gDots').innerHTML = imgs.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
     $('#gPrev').style.display = imgs.length > 1 ? '' : 'none';
     $('#gNext').style.display = imgs.length > 1 ? '' : 'none';
