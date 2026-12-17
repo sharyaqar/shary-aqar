@@ -1633,13 +1633,13 @@ const Data = (function () {
 
   async function googleSignIn() {
     try {
-      googleProvider.setCustomParameters({prompt:'select_account'});if(window.matchMedia('(pointer:coarse)').matches||window.innerWidth<820){await signInWithRedirect(auth,googleProvider);return null;}const cred=await Promise.race([signInWithPopup(auth,googleProvider),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('popup-timeout'),{code:'auth/popup-timeout'})),25000))]);
+      googleProvider.setCustomParameters({prompt:'select_account'});const cred=await signInWithPopup(auth,googleProvider);
       return cred.user;
     } catch (e) {
       const code = e && e.code || '';
       // النافذة اتحجبت أو اتقفلت — نكمّل بتحويل الصفحة كلها لجوجل وترجع
-      if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' ||
-          code === 'auth/cancelled-popup-request' || code === 'auth/popup-timeout') {
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
+          code === 'auth/cancelled-popup-request' || code === 'auth/internal-error') {
         await signInWithRedirect(auth, googleProvider);
         return null; // الصفحة هتتحوّل، والنتيجة بتتقرأ بعد الرجوع
       }
@@ -2191,7 +2191,7 @@ function waLink(flat) {
 
   function fillChip(prefix, user) {
     const chip = $('#' + prefix + 'Chip');
-    if (!user) { chip.hidden = true; return; }
+    if (!chip) return; if (!user) { chip.hidden = true; return; }
     const name = user.displayName || user.email || '';
     $('#' + prefix + 'ChipName').textContent = name;
     const img = $('#' + prefix + 'ChipImg');
@@ -2223,14 +2223,14 @@ function waLink(flat) {
 
   async function doGoogleSignIn(btn) {
     const err = $('#leadGoogleErr');
-    err.textContent = '';
+    if(err)err.textContent='';
     if (btn) btn.disabled = true;
     try {
       await Data.googleSignIn();
       // النجاح بيوصّل عن طريق onClientAuth وبيحرّك البوابة للخطوة 2
     } catch (e) {
       console.warn('google sign-in failed', e);
-      err.textContent = googleErrText(e);
+      if(err)err.textContent=googleErrText(e);
       toast(googleErrText(e), 'err');
     } finally {
       if (btn) btn.disabled = false;
@@ -2238,13 +2238,13 @@ function waLink(flat) {
   }
 
   function setupGoogleAuth() {
-    $('#leadGoogleBtn').addEventListener('click', e => doGoogleSignIn(e.currentTarget));
+    $('#leadGoogleBtn')?.addEventListener('click', e => doGoogleSignIn(e.currentTarget));
     $('#headerGoogleBtn').addEventListener('click', e => doGoogleSignIn(e.currentTarget));
     const signOutClient = async () => {
       try { await Data.logout(); } catch (e) {}
       // onClientAuth هيعيد البوابة لخطوة تسجيل الدخول
     };
-    $('#leadSignOut').addEventListener('click', signOutClient);
+    $('#leadSignOut')?.addEventListener('click', signOutClient);
     $('#headerSignOut').addEventListener('click', signOutClient);
 
     Data.googleRedirectResult();
@@ -2531,4 +2531,4 @@ if ('serviceWorker' in navigator) {
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=19" defer></script>
+<script src="site-fixes.js?v=20" defer></script>
