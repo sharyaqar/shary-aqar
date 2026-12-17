@@ -6,7 +6,7 @@
    shari-aqar-telegram). This URL is public and is not a secret. */
 (function () {
   'use strict';
-  var NOTIFY_URL = ''; /* DISABLED until the Telegram Worker is deployed under the sharyaqar Cloudflare account with TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID as encrypted Worker secrets. Do not point this at the old account's worker: lead name/phone must not go to the old account. */
+  var NOTIFY_URL = 'https://shary-aqar-telegram.sharyaqar.workers.dev/'; /* DISABLED until the Telegram Worker is deployed under the sharyaqar Cloudflare account with TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID as encrypted Worker secrets. Do not point this at the old account's worker: lead name/phone must not go to the old account. */
   if (!NOTIFY_URL) return;
 
   function fieldValue(id) {
