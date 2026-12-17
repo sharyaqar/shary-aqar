@@ -1,4 +1,5 @@
-/* SHARY AQAR responsive + iPhone/Android Safari, admin RTL overflow, final logo, share, OG, open site. */
+if(!window.__saV24){window.__saV24=1;window.__saIds=[];window.__saLoad=1;var __saSI=setInterval;setInterval=function(){var i=__saSI.apply(window,arguments);if(window.__saLoad)__saIds.push(i);return i};
+                    /* SHARY AQAR responsive + iPhone/Android Safari, admin RTL overflow, final logo, share, OG, open site. */
 (function(){
 var css=[
 ':root{--sa-yellow:#FFD400;--sa-ink:#191919;--sa-vh:1vh}',
@@ -249,3 +250,86 @@ place();var _pn=0,_pt=setInterval(function(){place();if(++_pn>8)clearInterval(_p
 
 /* v19: brand text visible, flatsGrid fallback from Firestore database */
 (function(){var css=['header .sa-brand-text{display:block!important;color:#fff!important}','header .brand-text{display:none!important}','#flatsGrid .sa-card{background:#fff;border:1px solid #eadfce;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(16,36,62,.10)}','#flatsGrid .sa-card img{width:100%;height:220px;object-fit:cover;background:#fff8f1;display:block}','#flatsGrid .sa-card .sa-body{padding:16px;line-height:1.7;color:#10243e}','#flatsGrid .sa-price{color:#f7941e;font-weight:900;font-size:20px}'].join('\n');var s=document.createElement('style');s.id='sa-fixes-v19';s.textContent=css;document.head.appendChild(s);function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}function val(f){if(!f)return'';return f.stringValue||f.integerValue||f.doubleValue||f.booleanValue||'';}function imgs(f){try{return f.arrayValue.values.map(function(v){return v.stringValue;}).filter(Boolean);}catch(e){return[];}}setTimeout(function(){var g=document.getElementById('flatsGrid');if(!g||g.children.length)return;fetch('https://firestore.googleapis.com/v1/projects/shary-aqar/databases/(default)/documents/properties?pageSize=50').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){var docs=(j.documents||[]).filter(function(d){return val(d.fields.status)!=='hidden';});if(!docs.length)throw new Error('empty');g.innerHTML=docs.map(function(d){var f=d.fields||{};var im=imgs(f.images)[0]||'sharyaqar-logo-transparent.png';var price=Number(val(f.price)||0);var area=Number(val(f.area)||0);if(area>10000)area=Math.round(area/1000);return '<article class="sa-card card"><img src="'+esc(im)+'" alt="'+esc(val(f.title))+'" loading="lazy"><div class="sa-body"><h3>'+esc(val(f.title)||'وحدة سكنية')+'</h3><div>'+esc(val(f.district))+' '+esc(val(f.compound))+'</div><div>'+(area?area+' م² · ':'')+(val(f.rooms)?esc(val(f.rooms))+' غرف · ':'')+esc(val(f.purpose)==='rent'?'للإيجار':'للبيع')+'</div><div class="sa-price">'+(price?price.toLocaleString('ar-EG')+' ج.م':'تواصل للسعر')+'</div><a href="https://wa.me/201032926503" target="_blank" rel="noopener">استفسر واتساب 01032926503</a></div></article>';}).join('');}).catch(function(){if(!g.children.length)g.innerHTML='<div class="sa-empty"><b>لا توجد وحدات معروضة حاليا</b><br>تواصل واتساب <a href="https://wa.me/201032926503">01032926503</a></div>';});},3500);})();
+
+/* v24 stability (guard on line 1): earlier blocks fight forever - v4 re-adds a footer-brand logo every 1.2s while v6 deletes it every 3s (keeping the stray logo prepended directly to <footer>), v17/v18 rewrite hero stats with different labels, v18/v19 toggle header brand text, v17 strips body.locked while a dialog is open, and the share button is created then killed. That is the flicker/jitter and the duplicated, misaligned footer logo. This block makes the end state canonical (one aligned footer logo, one header logo, stable stats), hides chip/share duplicates the loops recreate, clips mobile overflow, then stops only this file's intervals after 20s. A MutationObserver (no polling) keeps it canonical if auth/data DOM changes later. */
+(function(){
+window.__saLoad=0;
+var LOGO='sharyaqar-logo-transparent.png';
+var css=[
+'html,body{overflow-x:clip!important;max-width:100%}',
+'body{min-height:100svh!important}',
+'header.site-header,footer.site-footer{max-width:100%!important;overflow-x:clip!important}',
+'footer>.sa-logo,footer>.sa-brand-text{display:none!important}',
+'footer .brand{display:flex!important;align-items:center!important;gap:12px!important;max-width:100%;min-width:0}',
+'footer .brand .brand-mark,footer .brand .brand-text{display:none!important}',
+'footer .brand .sa-logo{display:block!important;height:64px!important;width:auto!important;max-width:58px!important;object-fit:contain!important;flex:0 0 auto!important;margin:0!important}',
+'footer .brand .sa-brand-text{display:flex!important;flex-direction:column!important;justify-content:center!important;line-height:1.2!important;min-width:0!important}',
+'footer .brand .sa-brand-text b{color:#fff!important;font-size:20px!important;letter-spacing:.05em;white-space:nowrap}',
+'footer .brand .sa-brand-text small{color:#f7941e!important;font-size:11px!important;letter-spacing:.32em;white-space:nowrap}',
+'header .brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0}',
+'header .brand .sa-logo{display:block!important;height:50px!important;width:auto!important;max-width:46px!important;object-fit:contain!important;flex:0 0 auto!important;margin:0!important}',
+'header .brand .brand-mark,header .brand .brand-text,header .brand .sa-brand-text{display:none!important}',
+'.header-chip img,.sa-user-chip img,#headerChipImg{display:none!important}',
+'#saShare,#saShareBtn,.sa-share{display:none!important}',
+'img,video,iframe{max-width:100%}',
+'.stats .stat{min-width:0}',
+'.stats .stat b{font-variant-numeric:tabular-nums;white-space:nowrap}',
+'@media(max-width:640px){footer .brand .sa-logo{height:52px!important;max-width:48px!important}footer .brand .sa-brand-text b{font-size:17px!important}header .brand .sa-logo{height:42px!important;max-width:40px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}'
+].join('\n');
+var st=document.createElement('style');st.id='sa-v24-stable';st.textContent=css;document.head.appendChild(st);
+function makeText(){var s=document.createElement('span');s.className='sa-brand-text';s.innerHTML='<b>SHARY AQAR</b><small>REAL ESTATE</small>';return s;}
+function dedupe(brand){
+var logos=brand.querySelectorAll('.sa-logo'),logo=logos[0],i;
+for(i=1;i<logos.length;i++)logos[i].remove();
+if(!logo){logo=document.createElement('img');logo.className='sa-logo';logo.alt='SHARY AQAR';brand.insertBefore(logo,brand.firstChild);}
+if(logo.getAttribute('src')!==LOGO)logo.src=LOGO;
+var texts=brand.querySelectorAll('.sa-brand-text');
+if(!texts.length)brand.appendChild(makeText());
+for(i=1;i<texts.length;i++)texts[i].remove();
+}
+function normalize(){
+document.querySelectorAll('footer').forEach(function(f){
+var brand=f.querySelector('.brand');
+Array.prototype.slice.call(f.children).forEach(function(ch){
+if(ch.classList&&(ch.classList.contains('sa-logo')||ch.classList.contains('sa-brand-text')))ch.remove();
+});
+if(brand)dedupe(brand);
+});
+document.querySelectorAll('header .brand').forEach(function(b){dedupe(b);});
+var vals=['—','بيع / إيجار','01032926503'],labs=['وحدة متاحة','خيارات السكن','تواصل مباشر'];
+document.querySelectorAll('#stats .stat').forEach(function(s,i){
+if(i>2)return;
+var n=s.querySelector('b'),l=s.querySelector('span');
+if(n&&n.textContent!==vals[i])n.textContent=vals[i];
+if(l&&l.textContent!==labs[i])l.textContent=labs[i];
+});
+var detail=document.getElementById('detail'),gate=document.getElementById('leadGate');
+if(document.body&&((detail&&!detail.hidden)||(gate&&!gate.hidden)))document.body.classList.add('locked');
+var chip=document.getElementById('headerChip'),logged=!!(chip&&!chip.hidden);
+try{logged=logged||!!localStorage.getItem('sa_user');}catch(e){}
+var lo=document.getElementById('logoutBtn');
+if(lo&&!lo.hidden&&lo.offsetParent)logged=true;
+['addBtn','adminBtn','addPropertyBtn'].forEach(function(id){
+var el=document.getElementById(id);
+if(el)el.classList.toggle('sa-hide-admin',!logged);
+});
+}
+normalize();
+var mo=new MutationObserver(function(){
+mo.disconnect();
+try{normalize();}catch(e){}
+watch();
+});
+function watch(){
+var opts={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']};
+document.querySelectorAll('header,footer,#stats,#detail,#leadGate').forEach(function(el){mo.observe(el,opts);});
+if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+}
+watch();
+setTimeout(function(){
+(window.__saIds||[]).forEach(function(id){clearInterval(id);});
+window.__saIds=[];
+mo.disconnect();try{normalize();}catch(e){}watch();
+},20000);
+})();
+}
