@@ -1,0 +1,10 @@
+name = "shary-aqar-telegram"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+# TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are encrypted Worker secrets set by GitHub Actions from repository secrets. Never put them here.
+
+
+
+
+
