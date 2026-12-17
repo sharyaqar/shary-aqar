@@ -1,9 +1,8 @@
 name: Deploy Telegram Worker
+# Cloudflare Git integration auto-deploys cloudflare-worker/ on push.
+# This workflow is manual-only and needs GitHub secrets.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['cloudflare-worker/**', '.github/workflows/deploy-telegram-worker.yml']
 jobs:
   deploy:
     runs-on: ubuntu-latest
