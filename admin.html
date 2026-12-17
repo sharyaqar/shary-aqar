@@ -766,7 +766,7 @@ function toNumber(v) {
 
 function splitImages(v) {
   if (!v) return [];
-  return String(v).split(/[\n,|]+/).map(s => s.trim()).filter(Boolean);
+  return String(v).split(/[\n|]+/).map(s => s.trim()).filter(Boolean).map(s=>{const m=s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':s});
 }
 
 /* لينك خرائط جوجل: بنقبله بس لو لينك خرائط فعلاً، غير كده بيرجع فاضي
@@ -803,7 +803,7 @@ function normalizeFlat(raw) {
     lng: toNumber(raw.lng),
     mapsUrl: safeMapsUrl(raw.mapsUrl),
     description: String(raw.description || '').trim(),
-    images: Array.isArray(raw.images) ? raw.images : splitImages(raw.images),
+    images: Array.isArray(raw.images) ? raw.images.flatMap(x=>splitImages(x)) : splitImages(raw.images),
     phone: String(raw.phone || '').trim(),
     whatsapp: String(raw.whatsapp || '').trim(),
     status: String(raw.status || 'متاح').trim() || 'متاح',
