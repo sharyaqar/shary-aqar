@@ -1243,7 +1243,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, addDoc, serverTimestamp }
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, limit, runTransaction, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   reauthenticateWithCredential, EmailAuthProvider, updatePassword,
@@ -1717,16 +1717,62 @@ const Data = (function () {
   }
 
   /* ---------- العملاء (leads) ---------- */
+  // Dedupe: one lead per Google account. New leads use the uid as the
+  // document id; legacy random-id leads are found by uid/email and
+  // updated in place instead of creating a duplicate.
+  function leadEmailKey(email) { return String(email || '').trim().toLowerCase(); }
+
+  async function findLeadForUser(user) {
+    if (!user) return null;
+    try {
+      const snap = await getDoc(doc(db, 'leads', user.uid));
+      if (snap.exists()) return { id: snap.id, ref: snap.ref, existing: true };
+    } catch (e) { console.warn('lead lookup by uid failed', e && e.code); }
+    const checks = [['uid', user.uid]];
+    const emailKey = leadEmailKey(user.email);
+    if (emailKey) checks.push(['email', emailKey]);
+    if (user.email && user.email !== emailKey) checks.push(['email', user.email]);
+    for (const check of checks) {
+      try {
+        const qs = await getDocs(query(leadsCol(), where(check[0], '==', check[1]), limit(1)));
+        if (!qs.empty) return { id: qs.docs[0].id, ref: qs.docs[0].ref, existing: true };
+      } catch (e) { console.warn('lead lookup failed', check[0], e && e.code); }
+    }
+    return null;
+  }
+
+  function leadUpdateFields(data) {
+    return { name: data.name, phone: data.phone, intent: data.intent || '', area: data.area || '', budget: data.budget || '', source: data.source || '', page: data.page || '' };
+  }
+
+  async function saveLeadOnce(record) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('lead requires sign-in');
+    const existing = await findLeadForUser(user);
+    if (existing && existing.id !== user.uid) {
+      await updateDoc(existing.ref, leadUpdateFields(record));
+      return { id: existing.id, existing: true };
+    }
+    const ref = doc(db, 'leads', user.uid);
+    let wasExisting = false;
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (snap.exists()) { wasExisting = true; tx.update(ref, leadUpdateFields(record)); }
+      else tx.set(ref, Object.assign({}, record, { uid: user.uid, email: user.email, createdAt: serverTimestamp() }));
+    });
+    return { id: user.uid, existing: wasExisting };
+  }
+
   async function addLead(lead) {
     const record = Object.assign({ created: new Date().toISOString() }, lead);
     try {
-      await addDoc(leadsCol(), Object.assign({}, record, { createdAt: serverTimestamp() }));
-      return { ok: true, queued: false };
+      const saved = await saveLeadOnce(record);
+      return { ok: true, queued: false, id: saved.id, existing: saved.existing };
     } catch (e) {
-      const q = Store.get('aqar_lead_queue', []);
-      q.push(record);
+      if (typeof e !== 'undefined' && e && e.code === 'permission-denied') throw e; const q = Store.get('aqar_lead_queue', []);
+      const key = record.uid || leadEmailKey(record.email); const rest = q.filter(item => (item.uid || leadEmailKey(item.email)) !== key); rest.push(record); q.length = 0; q.push.apply(q, rest);
       Store.set('aqar_lead_queue', q);
-      return { ok: true, queued: true };
+      return { ok: true, queued: true, id: null, existing: false };
     }
   }
 
@@ -1743,12 +1789,12 @@ const Data = (function () {
   }
 
   async function flushLeadQueue() {
-    const q = Store.get('aqar_lead_queue', []);
-    if (!q.length) return;
+    if (typeof e !== 'undefined' && e && e.code === 'permission-denied') throw e; const q = Store.get('aqar_lead_queue', []);
+    if (!q.length || !auth.currentUser) return;
     const left = [];
     for (const lead of q) {
       try {
-        await addDoc(leadsCol(), Object.assign({}, lead, { createdAt: serverTimestamp() }));
+        if (lead.uid && lead.uid !== auth.currentUser.uid) { left.push(lead); continue; } await saveLeadOnce(Object.assign({}, lead, { uid: auth.currentUser.uid, email: auth.currentUser.email }));
       } catch (e) { left.push(lead); }
     }
     Store.set('aqar_lead_queue', left);
@@ -1757,7 +1803,7 @@ const Data = (function () {
   return {
     loadFlats, login, logout, onAuth, changePassword, saveFlat, deleteFlat, uploadPhoto,
     googleSignIn, googleRedirectResult, onClientAuth, currentUser,
-    addLead, loadLeads, deleteLead, flushLeadQueue,
+    addLead, findLeadForUser, loadLeads, deleteLead, flushLeadQueue,
     isLive, demoFlats
   };
 })();
@@ -2154,9 +2200,14 @@ function waLink(flat) {
   let authResolved = false;   // أول رد من Firebase Auth وصل؟
   let lastPrefill = '';       // آخر اسم اتملأ تلقائياً من جوجل
 
+  let leadLookupFor = null;
+  let leadLookupPending = false;
+  function markLeadCompleted(leadId) {
+    Store.set(LEAD_KEY, { uid: currentClient && currentClient.uid, email: (currentClient && currentClient.email) || '', leadId: leadId || null, at: Date.now() });
+  }
   function leadCompleted() {
     const saved = Store.get(LEAD_KEY, null);
-    return !!(saved && currentClient && saved.uid && saved.uid === currentClient.uid);
+    return !!(saved && currentClient && ((saved.uid && saved.uid === currentClient.uid) || (saved.email && currentClient.email && String(saved.email).toLowerCase() === String(currentClient.email).toLowerCase())));
   }
 
   function renderGateStep() {
@@ -2183,6 +2234,19 @@ function waLink(flat) {
 
   // البوابة تظهر لأي زائر ما كمّلش الخطوتين بحسابه الحالي
   function syncGate() {
+  // Already registered (maybe on another device/browser)? Check
+    // Firestore by uid/email before showing the form again.
+    if (!leadCompleted() && currentClient && leadLookupFor !== currentClient.uid) {
+      const uid = currentClient.uid;
+      leadLookupFor = uid;
+      leadLookupPending = true;
+      closeGate();
+      const lookup = Data.findLeadForUser(currentClient);
+      lookup.then(found => { if (found && currentClient && currentClient.uid === uid) { markLeadCompleted(found.id); leadLookupPending = false; syncGate(); } }).catch(() => {});
+      Promise.race([lookup, new Promise(resolve => setTimeout(() => resolve(null), 5000))]).then(found => { leadLookupPending = false; if (found && currentClient && currentClient.uid === uid) markLeadCompleted(found.id); syncGate(); }).catch(() => { leadLookupPending = false; syncGate(); });
+      return;
+    }
+    if (leadLookupPending && !leadCompleted()) { closeGate(); return; }
     if (leadCompleted()) { closeGate(); return; }
     openGate();
   }
@@ -2248,7 +2312,7 @@ function waLink(flat) {
     Data.googleRedirectResult();
     Data.onClientAuth(user => {
       authResolved = true;
-      currentClient = user;
+      currentClient = user; if (!user) { leadLookupFor = null; leadLookupPending = false; }
       // الهيدر: زرار الدخول أو شيب المستخدم
       $('#headerGoogleBtn').hidden = !!user;
       fillChip('header', user);
@@ -2293,7 +2357,7 @@ function waLink(flat) {
       // الخطوة 1 إجبارية: مفيش إرسال من غير تسجيل دخول بجوجل
       if (!currentClient) { renderGateStep(); return; }
 
-      const btn = $('#leadSubmit');
+      if (form.dataset.submitting) return; form.dataset.submitting = '1'; const btn = $('#leadSubmit');
       btn.disabled = true;
       btn.querySelector('span').textContent = 'بنحفظ بياناتك…';
 
@@ -2309,10 +2373,10 @@ function waLink(flat) {
         page: location.pathname
       };
 
-      const saved = await Data.addLead(lead);
+      let saved; try { saved = await Data.addLead(lead); } catch (err) { console.warn('lead save failed', err); form.dataset.submitting = ''; btn.disabled = false; btn.querySelector('span').textContent = 'دخول الموقع'; toast('حصلت مشكلة في حفظ بياناتك، جرّب تاني.', 'err'); return; }
       Store.set(LEAD_KEY, {
         name, phone, uid: currentClient.uid, email: currentClient.email || '',
-        at: Date.now(), existing: !!(saved && saved.existing)
+        at: Date.now(), leadId: (saved && saved.id) || null, existing: !!(saved && saved.existing)
       });
 
       $('#leadHello').textContent = name.split(' ')[0];
