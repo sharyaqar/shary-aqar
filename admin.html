@@ -1448,7 +1448,7 @@ const Data = (function () {
     return code;
   }
 
-  function resetForm() {
+  window.__saAttachImage=(u)=>{if(!u)return false;if(!images.includes(u))images.push(u);renderThumbs();const t=document.getElementById('saUrls');if(t)t.value='';return true}; function resetForm() { const _sa=document.getElementById('saUrls'); if(_sa)_sa.value='';
     editingId = null;
     images = [];
     $('#flatForm').reset();
@@ -1468,7 +1468,7 @@ const Data = (function () {
     const f = FLATS.find(x => x.id === id);
     if (!f) return;
     editingId = f.id;
-    images = f.images.slice();
+    images = f.images.slice(); const _sa2=document.getElementById('saUrls'); if(_sa2)_sa2.value='';
     $('#fId').value = f.id;
     $('#fCode').value = f.id;
     $('#fCode').readOnly = true;
@@ -1546,7 +1546,7 @@ const Data = (function () {
       lng: Number($('#fLng').value || 0),
       mapsUrl: safeMapsUrl($('#fMapsUrl').value.trim()),
       description: $('#fDesc').value.trim(),
-      images: images.slice(),
+      images: [...new Set([...images, ...splitImages((document.getElementById('saUrls')||{}).value||'')])],
       phone: $('#fPhone').value.trim(),
       whatsapp: $('#fWa').value.trim(),
       status: $('#fStatus').value,
@@ -1936,8 +1936,8 @@ function panel(){
  '<div id="saDrive" hidden style="margin-top:10px"><label>Google Drive share link / file ID <input id="saDriveLink" size="52" placeholder="https://drive.google.com/file/d/FILE_ID/view"></label> <button id="saDriveAdd">Add Drive image</button><p style="color:#555">Or compress files here, download them, upload to Drive, share “anyone with link”, then paste links. Direct Drive upload needs a Google OAuth client ID (see ADMIN-UPLOAD.md).</p></div>'+
  '<div id="saPrev" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"></div><p id="saMsg"></p><label>Image URLs for this unit (copy into unit images / save with unit)<br><textarea id="saUrls" rows="4" style="width:100%"></textarea></label>';
  app.appendChild(d);
- var dest=d.querySelector('#saDest');dest.value=localStorage.getItem('saDest')||'storage';
- function sync(){localStorage.setItem('saDest',dest.value);d.querySelector('#saCf').hidden=dest.value!=='cloudflare';d.querySelector('#saDrive').hidden=dest.value!=='drive'}
+ var dest=d.querySelector('#saDest');dest.value=localStorage.getItem('saDest2')||'firestore';
+ function sync(){localStorage.setItem('saDest2',dest.value);d.querySelector('#saCf').hidden=dest.value!=='cloudflare';d.querySelector('#saDrive').hidden=dest.value!=='drive'}
  dest.onchange=sync;sync();
  d.querySelector('#saCfUrl').value=localStorage.getItem('saCfUrl')||'';
  d.querySelector('#saCards').onclick=function(){document.body.classList.toggle('sa-cards');clientsCards()};
@@ -1945,12 +1945,12 @@ function panel(){
  d.querySelector('#saGo').onclick=upload;
 }
 function msg(t){var m=document.getElementById('saMsg');if(m)m.textContent=t}
-function addUrl(u){var t=document.getElementById('saUrls');t.value=(t.value?t.value+'\n':'')+u;
+function addUrl(u){if(window.__saAttachImage&&window.__saAttachImage(u)){msg('تم إرفاق الصورة بالوحدة ✓ الآن احفظ الوحدة لتظهر للعملاء.');return}var t=document.getElementById('saUrls');t.value=(t.value?t.value+'\n':'')+u;
  document.querySelectorAll('textarea,input').forEach(function(el){if(/image|photo|صور/i.test(el.placeholder||el.name||el.id||'')&&el.id!=='saUrls'){el.value=(el.value?el.value+'\n':'')+u;el.dispatchEvent(new Event('input',{bubbles:true}))}})}
 async function upload(){
  var files=[].slice.call(document.getElementById('saFiles').files||[]);if(!files.length){msg('Choose unit images first.');return}
  var dest=document.getElementById('saDest').value,unit=(document.getElementById('saUnit').value||'unit').replace(/[^\w-]/g,'-');
- var target=dest==='firestore'?450*1024:800*1024;items=[];document.getElementById('saPrev').innerHTML='';
+ var target=dest==='firestore'?220*1024:800*1024;items=[];document.getElementById('saPrev').innerHTML='';
  for(var i=0;i<files.length;i++){
   msg('Compressing '+(i+1)+'/'+files.length+'…');
   var c=await compress(files[i],target);items.push(c);
@@ -1992,11 +1992,11 @@ function clientsCards(){
    if(phone&&!c.querySelector('a')){c.innerHTML=esc(c.textContent)+' <a href="tel:'+phone+'">Call</a> · <a target="_blank" href="https://wa.me/20'+phone.slice(1)+'">WhatsApp</a>'}})});
 }
 var style=document.createElement('style');style.textContent='body.sa-cards table thead{display:none}';document.head.appendChild(style);
-setInterval(panel,1200);document.addEventListener('DOMContentLoaded',panel);
+var saTimer=setInterval(function(){panel();if(document.getElementById('saUpload'))clearInterval(saTimer)},1200);document.addEventListener('DOMContentLoaded',panel);
 })();
 </script>
 
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=20" defer></script>
+<script src="site-fixes.js?v=21" defer></script>
