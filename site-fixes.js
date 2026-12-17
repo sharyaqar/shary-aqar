@@ -71,7 +71,7 @@ function share(){
 }
 function run(){fix();share()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-setInterval(run,2000);
+var _n=0,_t=setInterval(function(){run();if(++_n>8)clearInterval(_t)},2000);
 })();
 
 /* Final logo professionally everywhere; share inline in header/footer, never floating */
@@ -101,7 +101,7 @@ function place(){
  if(login&&!login.querySelector('.sa-logo'))login.prepend(makeLogo());
  document.querySelectorAll('img[src*="icon-"],img[alt*="logo" i]').forEach(function(img){if(!img.classList.contains('sa-logo')){img.src='sharyaqar-logo-transparent.png';img.alt='SHARY AQAR';img.classList.add('sa-logo')}});
 }
-place();setInterval(place,1500);
+place();var _pn=0,_pt=setInterval(function(){place();if(++_pn>8)clearInterval(_pt)},1500);
 })();
 
 /* v4: logo only in brand, share inline in header actions, no floating */
@@ -109,7 +109,7 @@ place();setInterval(place,1500);
 /* v5: no duplicate old icons beside final logo */
 (function(){var css=['.login-card .brand-mark,.login-card .login-icon,.login-card .logo-icon,header .brand-mark,footer .brand-mark{display:none!important}','.login-card .sa-logo{display:block!important;margin:0 auto 10px!important;height:64px!important;max-width:220px!important;object-fit:contain!important;background:#fff!important;border-radius:12px!important;padding:4px 8px!important}','header .brand>*:not(.sa-logo),footer .brand>*:not(.sa-logo){display:none!important}'].join('\n');var s=document.createElement('style');s.id='sa-fixes-v5';s.textContent=css;document.head.appendChild(s);})();
 /* v6: share stays inline in header actions; one logo per header/footer */
-(function(){function fix(){var b=document.getElementById('saShare');var host=document.querySelector('.header-actions');if(b&&host&&b.parentNode!==host)host.appendChild(b);['header','footer'].forEach(function(sel){var root=document.querySelector(sel);if(!root)return;var logos=root.querySelectorAll('.sa-logo');logos.forEach(function(l,i){if(i>0)l.remove();});});}fix();setInterval(fix,200);})();
+(function(){function fix(){var b=document.getElementById('saShare');var host=document.querySelector('.header-actions');if(b&&host&&b.parentNode!==host)host.appendChild(b);['header','footer'].forEach(function(sel){var root=document.querySelector(sel);if(!root)return;var logos=root.querySelectorAll('.sa-logo');logos.forEach(function(l,i){if(i>0)l.remove();});});}fix();setInterval(fix,3000);})();
 /* v7: mobile header/banner overlap fix, iPhone/Android */
 (function(){var css=[
 'footer img.sa-logo+img.sa-logo,header img.sa-logo+img.sa-logo{display:none!important}',
