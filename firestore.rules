@@ -4,8 +4,10 @@ rules_version = '2';
 // الإدارة: sharyaqar@gmail.com بس. بيانات العملاء (leads) مش مقروءة لأي حد تاني.
 // properties: قراءة عامة، وكتابة لإيميلات الإدارة بس
 // leads: إنشاء بعد تسجيل الدخول بجوجل بس (إجباري بطلب كريم)،
-// بتحقق من الحقول وربط uid والإيميل بالحساب المسجل،
-// وقراءة/تعديل/حذف للإدارة بس.
+// بتحقق من الحقول وربط uid والإيميل بالحساب المسجل.
+// منع التكرار: صاحب الحساب يقدر يقرأ ويعدّل طلبه هو بس (بنفس uid أو الإيميل)
+// عشان الموقع يلاقي الطلب القديم ويحدّثه بدل ما يعمل طلب جديد كل مرة.
+// الحذف للإدارة بس.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -16,6 +18,29 @@ service cloud.firestore {
 
     function isStr(v, maxLen) {
       return v is string && v.size() <= maxLen;
+    }
+
+    function isLeadOwner() {
+      return request.auth != null
+        && (resource.data.uid == request.auth.uid
+            || resource.data.email == request.auth.token.email);
+    }
+
+    function validLead(d) {
+      return d.keys().hasAll(['name', 'phone', 'email', 'uid'])
+        && isStr(d.name, 100)
+        && d.name.size() >= 2
+        && isStr(d.phone, 20)
+        && d.phone.size() >= 7
+        && isStr(d.email, 200)
+        && isStr(d.uid, 128)
+        && (!('intent' in d) || isStr(d.intent, 100))
+        && (!('area' in d) || isStr(d.area, 100))
+        && (!('budget' in d) || isStr(d.budget, 100))
+        && (!('source' in d) || isStr(d.source, 100))
+        && (!('page' in d) || isStr(d.page, 200))
+        && (!('created' in d) || isStr(d.created, 40))
+        && (!('createdAt' in d) || d.createdAt is timestamp);
     }
 
     // ---------- الوحدات العقارية ----------
@@ -39,23 +64,25 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly(
-          ['name', 'phone', 'email', 'uid', 'intent', 'area', 'budget', 'source', 'page', 'created', 'createdAt'])
-        && request.resource.data.keys().hasAll(['name', 'phone', 'email', 'uid'])
-        && isStr(request.resource.data.name, 100)
-        && request.resource.data.name.size() >= 2
-        && isStr(request.resource.data.phone, 20)
-        && request.resource.data.phone.size() >= 7
-        && (!('email' in request.resource.data) || isStr(request.resource.data.email, 200))
-        && (!('uid' in request.resource.data) || isStr(request.resource.data.uid, 128))
-        && (!('intent' in request.resource.data) || isStr(request.resource.data.intent, 100))
-        && (!('area' in request.resource.data) || isStr(request.resource.data.area, 100))
-        && (!('budget' in request.resource.data) || isStr(request.resource.data.budget, 100))
-        && (!('source' in request.resource.data) || isStr(request.resource.data.source, 100))
-        && (!('page' in request.resource.data) || isStr(request.resource.data.page, 200))
-        && (!('created' in request.resource.data) || isStr(request.resource.data.created, 40))
+            ['name', 'phone', 'email', 'uid', 'intent', 'area', 'budget', 'source', 'page', 'created', 'createdAt'])
+        && validLead(request.resource.data)
         && (!('createdAt' in request.resource.data)
             || request.resource.data.createdAt == request.time);
-      allow read, update, delete: if isAdmin();
+      // get: صاحب الطلب بس. resource == null يعني لسه مفيش طلب برقم uid ده،
+      // والموقع بيتحقق من كده قبل ما يقرر يعرض الفورم أو ينشئ الطلب.
+      allow get: if isAdmin()
+        || (request.auth != null && (resource == null || isLeadOwner()));
+      // list: الاستعلامات المقيّدة بـ uid أو إيميل صاحب الحساب بس (البحث عن طلب قديم).
+      allow list: if isAdmin() || isLeadOwner();
+      // update: الإدارة، أو صاحب الطلب في حقول الفورم بس مع تثبيت uid والإيميل.
+      allow update: if isAdmin()
+        || (isLeadOwner()
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.email == resource.data.email
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['name', 'phone', 'intent', 'area', 'budget', 'source', 'page'])
+            && validLead(request.resource.data));
+      allow delete: if isAdmin();
     }
 
     // أي حاجة تانية ممنوعة
