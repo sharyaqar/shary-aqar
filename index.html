@@ -348,7 +348,7 @@ p { margin: 0 0 1em; }
 .card-specs { display: flex; gap: .9rem; padding: .7rem 0; border-top: 1px dashed var(--line); margin-bottom: .8rem; }
 .card-specs span { display: flex; align-items: center; gap: .3rem; font-size: .82rem; color: var(--ink); font-weight: 600; }
 .card-specs .ico { width: 16px; height: 16px; color: var(--gold); }
-.card-actions { display: flex; gap: .5rem; margin-top: auto; }
+.card-price-line { font-family: var(--ff-display); font-weight: 900; color: var(--navy); font-size: 1.08rem; margin: .35rem 0 .15rem; } .card-desc { color: var(--muted); font-size: .86rem; margin: .2rem 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .card-specs { flex-wrap: wrap; } .card-actions { display: flex; gap: .5rem; margin-top: auto; }
 .card-actions .btn { flex: 1; padding: .62rem .5rem; font-size: .86rem; }
 .card-actions .btn-wa { flex: 0 0 auto; padding: .62rem .8rem; }
 
@@ -583,7 +583,7 @@ body.hide-fab .wa-float { opacity: 0; transform: translateY(14px) scale(.85); po
 .detail-head h2 { font-size: 1.3rem; margin: .6rem 0 .3rem; }
 .detail-loc { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .86rem; margin: 0 0 .8rem; }
 .detail-loc .ico { width: 16px; height: 16px; }
-.detail-price { font-family: var(--ff); font-size: .95rem; font-weight: 700; color: var(--muted); background: var(--cream); border: 1px dashed var(--line); border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; }
+.detail-price { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 900; color: var(--navy); background: var(--cream); border: 1px dashed var(--line); border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; }
 .detail-price small { font-size: .8rem; color: var(--muted); font-weight: 600; font-family: var(--ff); }
 .specs { list-style: none; padding: 0; margin: 0 0 1.1rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 @media (min-width: 520px) { .specs { grid-template-columns: repeat(4, 1fr); } }
@@ -1151,10 +1151,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="lf-field">
           <label for="leadIntent">بتدور على</label>
           <select id="leadIntent" name="intent">
-            <option value="شراء">شقة للشراء</option>
-            <option value="إيجار">شقة للإيجار</option>
-            <option value="استثمار">استثمار</option>
-            <option value="لسه بشوف">لسه بشوف</option>
+            <option value="شقة">شقة</option>
+            <option value="فيلا">فيلا</option><option value="دوبلكس">دوبلكس</option><option value="شقة للإيجار">شقة للإيجار</option>
+            <option value="أخرى">أخرى</option>
+            <!-- intent options end -->
           </select>
         </div>
         <div class="lf-field">
@@ -1176,7 +1176,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <option value="2 - 5 مليون">2 - 5 مليون</option>
           <option value="5 - 7 مليون">5 - 7 مليون</option>
           <option value="أكثر من 7 مليون">أكثر من 7 مليون</option>
-          <option value="إيجار شهري">إيجار شهري</option>
+          <!-- budget options are synced in JS -->
         </select>
       </div>
       <button class="btn btn-gold btn-block" type="submit" id="leadSubmit">
@@ -1340,23 +1340,23 @@ function safeMapsUrl(v) {
   return u.href;
 }
 
-function normalizeFlat(raw) {
+function normalizePrice(v, purpose) { const n = toNumber(v); if (!(n > 0)) return 0; if (n < 1000) return Math.round(n * (purpose === 'إيجار' ? 1000 : (n < 100 ? 1000000 : 1000))); return Math.round(n); } function normalizeFlat(raw) { raw = raw || {}; const purpose = /ايجار|إيجار|rent/i.test(raw.purpose) ? 'إيجار' : 'بيع';
   const f = {
     id: String(raw.id || '').trim(),
     title: String(raw.title || '').trim(),
-    purpose: /ايجار|إيجار|rent/i.test(raw.purpose) ? 'إيجار' : 'بيع',
-    type: String(raw.type || 'شقة').trim() || 'شقة',
-    price: toNumber(raw.price),
-    area: toNumber(raw.area),
-    rooms: toNumber(raw.rooms),
-    baths: toNumber(raw.baths),
+    purpose: purpose,
+    type: String(raw.type || raw.category || 'شقة').trim() || 'شقة',
+    price: normalizePrice(raw.price, purpose),
+    area: toNumber(raw.area || raw.size),
+    rooms: toNumber(raw.rooms || raw.bedrooms || raw.beds),
+    baths: toNumber(raw.baths || raw.bathrooms),
     floor: toNumber(raw.floor),
-    district: String(raw.district || '').trim(),
-    address: String(raw.address || '').trim(),
+    district: String(raw.district || raw.city || '').trim(), compound: String(raw.compound || raw.compoundName || '').trim(),
+    address: String(raw.address || raw.location || '').trim(),
     lat: toNumber(raw.lat),
     lng: toNumber(raw.lng),
     mapsUrl: safeMapsUrl(raw.mapsUrl),
-    description: String(raw.description || '').trim(),
+    description: String(raw.description || raw.desc || '').trim(),
     images: Array.isArray(raw.images) ? raw.images.flatMap(x=>splitImages(x)) : splitImages(raw.images),
     phone: String(raw.phone || '').trim(),
     whatsapp: String(raw.whatsapp || '').trim(),
@@ -1372,7 +1372,7 @@ function normalizeFlat(raw) {
 function formatPrice(flat) {
   const n = Number(flat.price || 0);
   const cur = (window.CONFIG && CONFIG.currency) || 'ج.م';
-  const txt = n.toLocaleString('en-US');
+  if (!(n > 0)) return 'السعر عند التواصل'; const txt = Math.round(n).toLocaleString('en-US');
   return flat.purpose === 'إيجار' ? txt + ' ' + cur + ' / شهر' : txt + ' ' + cur;
 }
 
@@ -1811,7 +1811,7 @@ const Data = (function () {
 function waLink(flat) {
   const num = waNumber(flat);
   const lines = [
-    'السلام عليكم، أنا مهتم بالوحدة رقم ' + flat.id,
+    'السلام عليكم، أنا مهتم بالوحدة رقم ' + flat.id + (flat.title ? ' — ' + flat.title : ''), formatPrice(flat), locationText(flat), [flat.area ? flat.area + ' م²' : '', flat.rooms ? flat.rooms + ' غرف' : '', flat.baths ? flat.baths + ' حمام' : '', flat.floor ? 'الدور ' + flat.floor : ''].filter(Boolean).join(' — '), flat.description || '',
     'ممكن تبعتولي تفاصيلها والفيديوهات؟'
   ];
   return 'https://wa.me/' + num + '?text=' + encodeURIComponent(lines.join('\n'));
@@ -1822,7 +1822,7 @@ function waLink(flat) {
     return '<span class="badge status-' + escapeHtml(f.status.replace(/\s/g, '-')) + '">' + escapeHtml(f.status) + '</span>';
   }
 
-  function cardHtml(f) {
+  function locationText(f) { const parts = []; const add = v => { v = String(v || '').trim(); if (v && !parts.some(p => p.includes(v) || v.includes(p))) parts.push(v); }; if (f.compound) add('كمبوند ' + String(f.compound).replace(/^كمبوند\s*/, '')); add(f.address); add(f.district); return parts.join(' — '); } function cardHtml(f) {
     const img = f.images[0] || PLACEHOLDER;
     return `
       <article class="card" data-id="${escapeHtml(f.id)}">
@@ -1837,12 +1837,12 @@ function waLink(flat) {
           <div class="card-code">كود ${escapeHtml(f.id)}</div>
         </div>
         <div class="card-body">
-          <h3 class="card-title" data-open>${escapeHtml(f.type)} — كود ${escapeHtml(f.id)}</h3>
-          <p class="card-loc">باقي التفاصيل (السعر والموقع والفيديوهات) بنبعتها على واتساب</p>
+          <h3 class="card-title" data-open>${escapeHtml(f.title || (f.type + ' — كود ' + f.id))}</h3>
+          <p class="card-loc">${escapeHtml(locationText(f) || '—')}</p><div class="card-price-line">${escapeHtml(formatPrice(f))}</div>${f.description ? '<p class="card-desc">' + escapeHtml(f.description) + '</p>' : ''}
           <div class="card-specs">
-            <span><svg viewBox="0 0 24 24" class="ico"><path d="M4 20V6h16v14M4 12h16M9 20v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>${f.area} م²</span>
+            ${f.area>0?`<span><svg viewBox="0 0 24 24" class="ico"><path d="M4 20V6h16v14M4 12h16M9 20v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>${f.area} م²</span>`:''}
             ${f.rooms>0?`<span><svg viewBox="0 0 24 24" class="ico"><path d="M3 18v-5h18v5M6 13V9h12v4M6 18v2M18 18v2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>${f.rooms} غرف</span>`:''}
-            ${f.baths>0?`<span><svg viewBox="0 0 24 24" class="ico"><path d="M12 3.5c3 3.6 5 6.1 5 8.6a5 5 0 0 1-10 0c0-2.5 2-5 5-8.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>${f.baths}</span>`:''}
+            ${f.baths>0?`<span><svg viewBox="0 0 24 24" class="ico"><path d="M12 3.5c3 3.6 5 6.1 5 8.6a5 5 0 0 1-10 0c0-2.5 2-5 5-8.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>${f.baths} حمام</span>`:''}${f.floor>0?`<span>الدور ${f.floor}</span>`:''}
           </div>
           <div class="card-actions">
             <button class="btn btn-outline" data-open>التفاصيل</button>
@@ -1882,7 +1882,7 @@ function waLink(flat) {
     if (c.roomsMin != null && !(f.rooms >= c.roomsMin)) return false;
     if (c.bathsMin != null && !(f.baths >= c.bathsMin)) return false;
     if (c.q) {
-      const hay = [f.title, f.description, f.district, f.address, f.type].join(' ').toLowerCase();
+      const hay = [f.id, f.title, f.description, f.district, f.compound, f.address, f.type, f.purpose].join(' ').toLowerCase();
       if (!c.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
     }
     return true;
@@ -2037,8 +2037,8 @@ function waLink(flat) {
       m.bindPopup(
         '<div style="min-width:170px">' +
         '<img src="' + escapeHtml(f.images[0] || PLACEHOLDER) + '" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px">' +
-        '<b style="font-size:.85rem">' + escapeHtml(f.type) + ' — كود ' + escapeHtml(f.id) + '</b><br>' +
-        '<span style="color:#8a6d24;font-weight:700;font-size:.8rem">كود ' + escapeHtml(f.id) + '</span><br>' +
+        '<b style="font-size:.85rem">' + escapeHtml(f.title || (f.type + ' — كود ' + f.id)) + '</b><br>' +
+        '<span style="color:#8a6d24;font-weight:700;font-size:.8rem">' + escapeHtml(formatPrice(f)) + '</span><br><span style="font-size:.78rem">' + escapeHtml(locationText(f)) + '</span><br>' +
         '<button class="popup-btn" data-popup-id="' + escapeHtml(f.id) + '">التفاصيل</button></div>'
       );
       m.on('popupopen', () => {
@@ -2062,7 +2062,7 @@ function waLink(flat) {
     ul.innerHTML = items.map(f => `
       <li><button data-mapid="${escapeHtml(f.id)}">
         <img src="${escapeHtml(f.images[0] || PLACEHOLDER)}" alt="" onerror="this.src='${PLACEHOLDER}'">
-        <span><span class="ml-t">${escapeHtml(f.type)} — كود ${escapeHtml(f.id)}</span><span class="ml-p">${f.area} م²</span></span>
+        <span><span class="ml-t">${escapeHtml(f.title || (f.type + ' — كود ' + f.id))}</span><span class="ml-p">${escapeHtml(formatPrice(f))} — ${escapeHtml(locationText(f))}</span></span>
       </button></li>`).join('');
     ul.querySelectorAll('[data-mapid]').forEach(b => {
       b.onclick = () => {
@@ -2092,17 +2092,17 @@ function waLink(flat) {
 
     $('#dPurpose').textContent = f.purpose;
     $('#dType').textContent = f.type;
-    $('#dTitle').textContent = f.type + ' — كود ' + f.id;
-    $('#dAddress').textContent = 'الموقع التفصيلي بيتبعت على واتساب';
-    $('#dPrice').innerHTML = 'السعر والتفاصيل على واتساب';
-    $('#dDesc').textContent = 'الصور دي للوحدة رقم ' + f.id + '. ابعتلنا الكود على واتساب والمكتب هيبعتلك السعر والموقع التفصيلي والفيديوهات.';
+    $('#dTitle').textContent = f.title || (f.type + ' — كود ' + f.id);
+    $('#dAddress').textContent = locationText(f) || '—';
+    $('#dPrice').textContent = formatPrice(f);
+    $('#dDesc').textContent = f.description || '';
     $('#dCode').textContent = f.id;
 
     const specs = [
       [f.area, 'متر مربع'],
       [f.rooms, 'غرف نوم'],
       [f.baths, 'حمام'],
-      [f.floor ? f.floor : 'أرضي', 'الدور']
+      [f.floor > 0 ? f.floor : '', 'الدور'], [f.compound, 'الكمبوند'], [f.district, 'المنطقة'], [f.type, 'النوع'], [f.purpose, 'الغرض'], [f.status, 'الحالة']
     ];
     $('#dSpecs').innerHTML = specs.filter(s => isNaN(Number(s[0])) || Number(s[0]) !== 0).map(s => `<li><b>${escapeHtml(String(s[0]))}</b><span>${s[1]}</span></li>`).join('');
 
@@ -2274,7 +2274,7 @@ function waLink(flat) {
     return /^01[0125]\d{8}$/.test(digits);
   }
 
-  function setupLeadForm() {
+  function syncBudgetOptions() { const intent = $('#leadIntent').value; const budget = $('#leadBudget'); const opts = intent === 'شقة للإيجار' ? ['10-20 ألف', '20-30 ألف', 'أكثر من 30 ألف'] : ['أقل من 2 مليون', '2 - 5 مليون', '5 - 7 مليون', 'أكثر من 7 مليون']; const cur = budget.value; budget.innerHTML = opts.map(o => '<option value="' + o + '">' + o + '</option>').join(''); if (opts.includes(cur)) budget.value = cur; } function setupLeadForm() { $('#leadIntent').addEventListener('change', syncBudgetOptions); syncBudgetOptions();
     const form = $('#leadForm');
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -2531,4 +2531,4 @@ if ('serviceWorker' in navigator) {
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=24" defer></script>
+<script src="site-fixes.js?v=25" defer></script>
