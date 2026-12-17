@@ -764,7 +764,7 @@ function toNumber(v) {
   return isNaN(n) ? 0 : n;
 }
 
-function splitImages(v) {
+window.imgFallback=function(el,ph){const m=(el.src||'').match(/(?:[?&]id=|\/d\/)([\w-]+)/);if(m&&!el.dataset.driveFallback){el.dataset.driveFallback='1';el.referrerPolicy='no-referrer';el.src='https://lh3.googleusercontent.com/d/'+m[1]+'=w1600';return;}el.onerror=null;el.src=ph;};function splitImages(v) {
   if (!v) return [];
   return String(v).split(/[\n|]+/).map(s => s.trim()).filter(Boolean).map(s=>{const m=s.match(/(?:drive|docs)\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|(?:open|uc|thumbnail)\?[^#]*\bid=)([\w-]+)/)||s.match(/drive\.usercontent\.google\.com\/download\?[^#]*\bid=([\w-]+)/)||s.match(/googleusercontent\.com\/d\/([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':s});
 }
@@ -1503,7 +1503,7 @@ const Data = (function () {
   function renderThumbs() {
     $('#thumbs').innerHTML = images.map((src, i) => `
       <div class="thumb">
-        <img src="${escapeHtml(src)}" alt="" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">
+        <img src="${escapeHtml(splitImages(src)[0]||src)}" alt="" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">
         <button type="button" data-rm="${i}" title="حذف"><svg viewBox="0 0 24 24" style="width:10px;height:10px"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
         ${i === 0 ? '<span class="first">الصورة الأساسية</span>' : ''}
       </div>`).join('');
@@ -1835,7 +1835,7 @@ const Data = (function () {
     $('#addUrlBtn').onclick = () => {
       const v = $('#imgUrl').value.trim();
       if (!v) return;
-      images.push(v);
+      images.push(...splitImages(v));
       $('#imgUrl').value = '';
       renderThumbs();
     };
