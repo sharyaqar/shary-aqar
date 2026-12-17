@@ -1080,12 +1080,12 @@ const Data = (function () {
 
   async function googleLogin() {
     try {
-      googleProvider.setCustomParameters({prompt:'select_account'});if(window.matchMedia('(pointer:coarse)').matches||window.innerWidth<820){await signInWithRedirect(auth,googleProvider);return null;}const cred=await Promise.race([signInWithPopup(auth,googleProvider),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('popup-timeout'),{code:'auth/popup-timeout'})),25000))]);
+      googleProvider.setCustomParameters({prompt:'select_account'});const cred=await signInWithPopup(auth,googleProvider);
       return await assertAdmin(cred.user);
     } catch (e) {
       const code = e && e.code || '';
       // النافذة اتحجبت أو اتقفلت — نكمّل بتحويل الصفحة كلها لجوجل وترجع
-      if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' ||
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
           code === 'auth/cancelled-popup-request' || code === 'auth/popup-timeout') {
         await signInWithRedirect(auth, googleProvider);
         return null; // الصفحة هتتحوّل، والنتيجة بتتقرأ بعد الرجوع
@@ -1999,4 +1999,4 @@ setInterval(panel,1200);document.addEventListener('DOMContentLoaded',panel);
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=18" defer></script>
+<script src="site-fixes.js?v=20" defer></script>
