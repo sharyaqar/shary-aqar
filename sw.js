@@ -1,5 +1,5 @@
 /* SHARY AQAR Service Worker v4: pages and site-fixes network-first. */
-const CACHE='sharyaqar-v5';
+const CACHE='sharyaqar-v6';
 const CORE=['./','./index.html','./admin.html','./manifest.webmanifest','./logo.svg','./og-image.svg','./site-fixes.j?sv=24','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
