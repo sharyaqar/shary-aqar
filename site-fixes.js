@@ -40,11 +40,11 @@ function vh(){document.documentElement.style.setProperty('--sa-vh',(window.inner
 vh();window.addEventListener('resize',vh);window.addEventListener('orientationchange',function(){setTimeout(vh,250)});
 function meta(p,v,attr){var m=document.querySelector('meta['+(attr||'property')+'="'+p+'"]');if(!m){m=document.createElement('meta');m.setAttribute(attr||'property',p);document.head.appendChild(m)}m.setAttribute('content',v)}
 var base=location.origin+location.pathname.replace(/[^/]*$/,'');
-meta('og:title','SHARY AQAR | October & Sheikh Zayed Real Estate');
-meta('og:description','Buy and rent in 6th of October & Sheikh Zayed. Open listings, no sign-up gate. WhatsApp 01032926503.');
+meta('og:title','شاري عقارات أكتوبر والشيخ زايد');meta('og:site_name','شاري عقارات أكتوبر والشيخ زايد');meta('twitter:title','شاري عقارات أكتوبر والشيخ زايد','name');
+meta('og:description','شاري عقارات أكتوبر والشيخ زايد — وحدات مختارة بصور حقيقية وأسعار واضحة ومواقع على الخريطة في أكتوبر والشيخ زايد. شوف الوحدات وسجل اهتمامك في دقيقة.');meta('twitter:description','شاري عقارات أكتوبر والشيخ زايد — وحدات مختارة بصور حقيقية وأسعار واضحة ومواقع على الخريطة في أكتوبر والشيخ زايد. شوف الوحدات وسجل اهتمامك في دقيقة.','name');meta('description','شاري عقارات أكتوبر والشيخ زايد — شقق وفلل ومكاتب للبيع والإيجار في أكتوبر والشيخ زايد. صور، أسعار، ومواقع على الخريطة، وتواصل مباشر على واتساب.','name');
 meta('og:image',base+'og-image.svg');meta('og:type','website');meta('og:url',location.href);
 meta('twitter:card','summary_large_image','name');meta('twitter:image',base+'og-image.svg','name');
-meta('theme-color','#FFD400','name');meta('apple-mobile-web-app-capable','yes','name');meta('apple-mobile-web-app-status-bar-style','default','name');meta('apple-mobile-web-app-title','SHARY AQAR','name');
+meta('theme-color','#FFD400','name');meta('apple-mobile-web-app-capable','yes','name');meta('apple-mobile-web-app-status-bar-style','default','name');meta('apple-mobile-web-app-title','شاري عقارات أكتوبر والشيخ زايد','name');
 [['icon','sharyaqar-logo-transparent.png'],['apple-touch-icon','icon-192.png'],['mask-icon','sharyaqar-logo-transparent.png']].forEach(function(x){var l=document.querySelector('link[rel="'+x[0]+'"]');if(!l){l=document.createElement('link');l.rel=x[0];document.head.appendChild(l)}l.href=x[1]});
 function fix(){
  document.querySelectorAll('a').forEach(function(a){if(a.href&&/201129847667|01129847667/.test(a.href))a.href=a.href.replace(/201129847667/g,'201032926503').replace(/01129847667/g,'01032926503')});
@@ -58,7 +58,7 @@ function share(){
  var b=document.createElement('button');b.id='saShare';b.className='sa-share';b.type='button';b.setAttribute('aria-label','Share SHARY AQAR');
  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span>';
  b.onclick=function(){
-  var data={title:'SHARY AQAR',text:'SHARY AQAR - October & Sheikh Zayed real estate. Buy/rent, WhatsApp 01032926503',url:location.href};
+  var data={title:'شاري عقارات أكتوبر والشيخ زايد',text:'شاري عقارات أكتوبر والشيخ زايد — شقق وفلل ومكاتب للبيع والإيجار في أكتوبر والشيخ زايد. واتساب 01032926503',url:location.href};
   if(navigator.share){navigator.share(data).catch(function(){});return}
   if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){b.querySelector('span').textContent='Link copied';setTimeout(function(){b.querySelector('span').textContent='Share'},2000)});return}
   window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+data.url),'_blank','noopener');
