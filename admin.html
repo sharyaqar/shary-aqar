@@ -766,7 +766,7 @@ function toNumber(v) {
 
 function splitImages(v) {
   if (!v) return [];
-  return String(v).split(/[\n|]+/).map(s => s.trim()).filter(Boolean).map(s=>{const m=s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':s});
+  return String(v).split(/[\n|]+/).map(s => s.trim()).filter(Boolean).map(s=>{const m=s.match(/(?:drive|docs)\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|(?:open|uc|thumbnail)\?[^#]*\bid=)([\w-]+)/)||s.match(/drive\.usercontent\.google\.com\/download\?[^#]*\bid=([\w-]+)/)||s.match(/googleusercontent\.com\/d\/([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':s});
 }
 
 /* لينك خرائط جوجل: بنقبله بس لو لينك خرائط فعلاً، غير كده بيرجع فاضي
@@ -1351,7 +1351,7 @@ const Data = (function () {
     $('#listEmpty').hidden = list.length > 0;
     $('#flatList').innerHTML = list.map(f => `
       <div class="flat-row" data-id="${escapeHtml(f.id)}">
-        <img src="${escapeHtml(f.images[0] || PLACEHOLDER)}" alt="" onerror="this.src='${PLACEHOLDER}'">
+        <img src="${escapeHtml(f.images[0] || PLACEHOLDER)}" alt="" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">
         <div>
           <div class="fr-title">${escapeHtml(f.title)}</div>
           <div class="fr-meta">
@@ -1503,7 +1503,7 @@ const Data = (function () {
   function renderThumbs() {
     $('#thumbs').innerHTML = images.map((src, i) => `
       <div class="thumb">
-        <img src="${escapeHtml(src)}" alt="" onerror="this.src='${PLACEHOLDER}'">
+        <img src="${escapeHtml(src)}" alt="" referrerpolicy="no-referrer" onerror="imgFallback(this,'${PLACEHOLDER}')">
         <button type="button" data-rm="${i}" title="حذف"><svg viewBox="0 0 24 24" style="width:10px;height:10px"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
         ${i === 0 ? '<span class="first">الصورة الأساسية</span>' : ''}
       </div>`).join('');
