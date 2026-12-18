@@ -462,7 +462,7 @@ body.hide-fab .wa-float { opacity: 0; transform: translateY(14px) scale(.85); po
 }
 
 /* ---------------- Lead gate ---------------- */
-.lead-gate { position: static; display: block; padding: clamp(2.4rem, 6vw, 3.8rem) 1rem; background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); scroll-margin-top: calc(var(--header-h) + 8px); }
+.hero .lead-gate { background: transparent; padding: 0 0 1.1rem; scroll-margin-top: calc(var(--header-h, 74px) + 12px); } .lead-gate { position: static; display: block; padding: clamp(2.4rem, 6vw, 3.8rem) 1rem; background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); scroll-margin-top: calc(var(--header-h) + 8px); }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .lead-card {
   width: min(680px, 100%); margin-inline: auto; background: #fff; border-radius: 24px; padding: 1.5rem 1.4rem 1.3rem;
@@ -2116,7 +2116,7 @@ function waLink(flat) {
    the admin Firestore list + Telegram (telegram-notify.js). */
 function setupLeadSection() {
   const section = $('#leadSection');
-  const flats = $('#flats');
+  const flats = $('.search-card');
   if (section && flats && flats.parentNode) flats.parentNode.insertBefore(section, flats);
   document.body.classList.remove('locked');
   try { Data.flushLeadQueue(); } catch (e) {}
@@ -2215,4 +2215,4 @@ setupLeadForm();
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=28" defer></script>
+<script src="site-fixes.js?v=29" defer></script>
