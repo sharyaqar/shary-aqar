@@ -1713,7 +1713,7 @@ const Data = (function () {
     return true;
   }
 
-  async function flushLeadQueue() { const q = leadQueue(); if (!q.length) return; const left = []; for (const lead of q) { try { await saveLeadOnce(lead); } catch (e) { left.push(lead); } } Store.set('aqar_lead_queue', left); } await saveLeadOnce(Object.assign({}, lead, { uid: auth.currentUser.uid, email: auth.currentUser.email }));
+  async function flushLeadQueue() { const q = leadQueue(); if (!q.length) return; const left = []; for (const lead of q) { try { await saveLeadOnce(lead); } catch (e) { left.push(lead); } } Store.set('aqar_lead_queue', left); }
       } catch (e) { left.push(lead); }
     }
     Store.set('aqar_lead_queue', left);
