@@ -1448,7 +1448,7 @@ const Data = (function () {
     return code;
   }
 
-  window.__saAttachImage=(u)=>{if(!u)return false;if(!images.includes(u))images.push(u);renderThumbs();const t=document.getElementById('saUrls');if(t)t.value='';return true}; function resetForm() { const _sa=document.getElementById('saUrls'); if(_sa)_sa.value='';
+  window.__saAttachImage=(u)=>{if(!u)return false;if(!images.includes(u))images.push(u);renderThumbs();const t=document.getElementById('saUrls');if(t)t.value='';return true}; window.__saAutoSaveUnit=async function(newUrls){   newUrls=(newUrls||[]).filter(Boolean);   if(!newUrls.length)return{ok:false,reason:'no-image'};   var panelCode=((document.getElementById('saUnit')||{}).value||'').trim();   var formCode=($('#fCode').value||'').trim();   var title=($('#fTitle').value||'').trim();   var price=Number($('#fPrice').value);   var panelMatchesForm=!panelCode||!formCode||normalizeCode(panelCode)===normalizeCode(formCode)||(editingId&&normalizeCode(panelCode)===normalizeCode(editingId));   if(panelMatchesForm&&title.length>=4&&price>0&&images.length&&(editingId||formCode||panelCode)){     if(!editingId&&!formCode&&panelCode)$('#fCode').value=normalizeCode(panelCode);     await saveFlat({preventDefault:function(){}});     return $('#fTitle').value.trim()?{ok:false,reason:'save-failed'}:{ok:true,mode:'form'};   }   if(panelCode){     var wanted=normalizeCode(panelCode);     var flat=(FLATS||[]).find(function(f){return normalizeCode(f.id||'')===wanted||normalizeCode(f.code||'')===wanted;});     if(flat){       var merged=(flat.images&&flat.images.length?flat.images.slice():(flat.image?[flat.image]:[]));       newUrls.forEach(function(u){if(!merged.includes(u))merged.push(u);});       await Data.saveFlat(Object.assign({},flat,{images:merged,image:merged[0]||''}));       images=images.filter(function(u){return !newUrls.includes(u);});renderThumbs();       await refresh();       toast('تم حفظ الصورة ونشر الوحدة تلقائيًا ✅','ok');       switchTab('list');       return{ok:true,mode:'code',id:flat.id};     }     return{ok:false,reason:'code-not-found',code:panelCode};   }   return{ok:false,reason:'missing-unit'}; }; function resetForm() { const _sa=document.getElementById('saUrls'); if(_sa)_sa.value='';
     editingId = null;
     images = [];
     $('#flatForm').reset();
@@ -1927,24 +1927,24 @@ function panel(){
  if(document.getElementById('saUpload'))return;
  var app=document.getElementById('app');if(!app||app.hidden)return;
  var d=document.createElement('section');d.id='saUpload';d.style.cssText='margin:18px;padding:18px;border:3px solid #FFD400;border-radius:16px;background:#fffdf0;color:#191919;font-family:system-ui,Arial';
- d.innerHTML='<h2 style="margin:0 0 6px">Unit images — compress &amp; upload</h2><p style="margin:0 0 12px;color:#555">Admin only: '+ADMIN+'. Images are compressed in your browser before upload (max 1600px, target 450 KB for Firestore / 800 KB for Storage &amp; Cloudflare).</p>'+
+ d.innerHTML='<h2 style="margin:0 0 6px">Unit images — compress, upload &amp; publish automatically</h2><p style="margin:0 0 12px;color:#555">Admin only: '+ADMIN+'. Images are compressed in your browser before upload (max 1600px, target 450 KB for Firestore / 800 KB for Storage &amp; Cloudflare).</p>'+
  '<label>Upload to <select id="saDest"><option value="storage">Firebase Storage (recommended)</option><option value="firestore">Firestore embedded (small, no Storage needed)</option><option value="cloudflare">Cloudflare Worker / R2 / Images</option><option value="drive">Google Drive (link / download compressed)</option></select></label> '+
  '<label>Unit code <input id="saUnit" placeholder="e.g. A-101" style="padding:8px"></label><br><br>'+
  '<input id="saFiles" type="file" accept="image/*" multiple> <button id="saGo" style="background:#FFD400;border:0;padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer">Compress &amp; upload</button> '+
  '<button id="saCards" style="padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer">Easy clients view</button>'+
  '<div id="saCf" hidden style="margin-top:10px"><label>Cloudflare upload Worker URL <input id="saCfUrl" size="52" placeholder="https://shary-aqar-upload.<account>.workers.dev/upload"></label><p style="color:#555">Worker code: cloudflare-upload-worker.js in this repo. It must verify the Firebase ID token / admin email before accepting files.</p></div>'+
  '<div id="saDrive" hidden style="margin-top:10px"><label>Google Drive share link / file ID <input id="saDriveLink" size="52" placeholder="https://drive.google.com/file/d/FILE_ID/view"></label> <button id="saDriveAdd">Add Drive image</button><p style="color:#555">Or compress files here, download them, upload to Drive, share “anyone with link”, then paste links. Direct Drive upload needs a Google OAuth client ID (see ADMIN-UPLOAD.md).</p></div>'+
- '<div id="saPrev" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"></div><p id="saMsg"></p><label>Image URLs for this unit (copy into unit images / save with unit)<br><textarea id="saUrls" rows="4" style="width:100%"></textarea></label>';
+ '<div id="saPrev" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"></div><p id="saMsg"></p><label hidden>Image URLs (auto-added to the unit)<br><textarea id="saUrls" rows="4" style="width:100%"></textarea></label>';
  app.appendChild(d);
  var dest=d.querySelector('#saDest');dest.value=localStorage.getItem('saDest2')||'firestore';
  function sync(){localStorage.setItem('saDest2',dest.value);d.querySelector('#saCf').hidden=dest.value!=='cloudflare';d.querySelector('#saDrive').hidden=dest.value!=='drive'}
  dest.onchange=sync;sync();
  d.querySelector('#saCfUrl').value=localStorage.getItem('saCfUrl')||'';
  d.querySelector('#saCards').onclick=function(){document.body.classList.toggle('sa-cards');clientsCards()};
- d.querySelector('#saDriveAdd').onclick=function(){var v=d.querySelector('#saDriveLink').value.trim();var m=v.match(/\/d\/([\w-]+)/)||v.match(/id=([\w-]+)/);var id=m?m[1]:v;if(!id)return;addUrl('https://drive.google.com/thumbnail?id='+id+'&sz=w1600');msg('Drive image added.')};
+ d.querySelector('#saDriveAdd').onclick=function(){var v=d.querySelector('#saDriveLink').value.trim();var m=v.match(/\/d\/([\w-]+)/)||v.match(/id=([\w-]+)/);var id=m?m[1]:v;if(!id)return;var driveUrl='https://drive.google.com/thumbnail?id='+id+'&sz=w1600';addUrl(driveUrl);autoSave([driveUrl]);msg('Drive image added.')};
  d.querySelector('#saGo').onclick=upload;
 }
-function msg(t){var m=document.getElementById('saMsg');if(m)m.textContent=t}
+function msg(t){var m=document.getElementById('saMsg');if(m)m.textContent=t} async function autoSave(urls){urls=(urls||[]).filter(Boolean);if(!urls.length){msg('No image URL to save.');return;}msg('Saving/publishing the unit automatically…');try{if(!window.__saAutoSaveUnit)throw new Error('Auto-save is not ready — sign in and open a unit first.');var r=await window.__saAutoSaveUnit(urls);if(r&&r.ok){var box=document.getElementById('saUrls');if(box)box.value='';msg('Done ✓ Image added to the unit and saved/published automatically — no copying, no manual save.');}else if(r&&r.reason==='code-not-found'){msg('Image uploaded and attached to the form, but no existing unit matches Unit code '+r.code+'. Check the code, or open/fill the unit (code, title, price) and upload again.');}else if(r&&r.reason==='save-failed'){msg('Image attached, but the unit could not be saved — check code, title and price.');}else{msg('Image attached to the form. To publish automatically, open an existing unit or fill code, title and price first, then upload again.');}}catch(e){msg('Image attached, but auto-save failed: '+(e.message||e));}}
 function addUrl(u){if(window.__saAttachImage&&window.__saAttachImage(u)){msg('تم إرفاق الصورة بالوحدة ✓ الآن احفظ الوحدة لتظهر للعملاء.');return}var t=document.getElementById('saUrls');t.value=(t.value?t.value+'\n':'')+u;
  document.querySelectorAll('textarea,input').forEach(function(el){if(/image|photo|صور/i.test(el.placeholder||el.name||el.id||'')&&el.id!=='saUrls'){el.value=(el.value?el.value+'\n':'')+u;el.dispatchEvent(new Event('input',{bubbles:true}))}})}
 async function upload(){
@@ -1958,7 +1958,7 @@ async function upload(){
   fig.innerHTML='<img src="'+c.url+'" style="width:180px;height:120px;object-fit:cover;border-radius:10px"><figcaption style="font-size:12px">'+esc(c.file.name)+'<br>'+kb(c.orig)+' → '+kb(c.size)+' · '+c.w+'×'+c.h+'<br><a download="'+esc(c.file.name)+'" href="'+c.url+'">Download compressed</a></figcaption>';
   document.getElementById('saPrev').appendChild(fig);
  }
- msg('Compressed. Uploading via '+dest+'…');
+ msg('Compressed. Uploading via '+dest+'…');var uploadedUrls=[];
  try{
   for(var j=0;j<items.length;j++){
    var c2=items[j],url='';
@@ -1977,9 +1977,9 @@ async function upload(){
      var resp=await fetch(endpoint,{method:'POST',body:fd,headers:headers});var data=await resp.json().catch(function(){return{}});
      if(!resp.ok||!data.url)throw new Error(data.error||('Cloudflare upload failed '+resp.status));url=data.url;
    }else if(dest==='drive'){msg('Compressed files are ready above — download, upload to Google Drive, share link, then Add Drive image.');return}
-   addUrl(url);msg('Uploaded '+(j+1)+'/'+items.length+' ✓');
+   if(url){uploadedUrls.push(url);addUrl(url);}msg('Uploaded '+(j+1)+'/'+items.length+' ✓');
   }
-  msg('Done ✓ Image URLs are in the box below — save the unit to attach them.');
+  await autoSave(uploadedUrls);
  }catch(e){msg('Upload error: '+(e.message||e)+' — compressed previews/downloads above still work. Check storage.rules / Worker / sign-in as '+ADMIN+'.')}
 }
 function clientsCards(){
