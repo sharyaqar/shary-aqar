@@ -411,3 +411,6 @@ fetch('https://firestore.googleapis.com/v1/projects/shary-aqar/databases/(defaul
 }
 });
 })();
+
+/* v32: remove footer social icons (data-social links, keep map) */
+(function(){function kill(){document.querySelectorAll('footer .socials,footer a[data-social]:not([data-social="maps"])').forEach(function(e){e.remove()})}if(document.readyState!=='loading')kill();else document.addEventListener('DOMContentLoaded',kill);setInterval(kill,1200)})();
