@@ -521,7 +521,7 @@ body.hide-fab .wa-float { opacity: 0; transform: translateY(14px) scale(.85); po
 .toast.err { background: var(--danger); }
 
 /* ---------------- Reveal ---------------- */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -738,7 +738,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p>ابعتلنا المنطقة والميزانية، وإحنا نرشّح لك 3 وحدات مناسبة خلال اليوم.</p>
       <div class="cta-actions">
         <a class="btn btn-gold" data-wa-generic href="#" target="_blank" rel="noopener">كلمنا على واتساب</a>
-        <a class="btn btn-outline" data-tel href="#">اتصل بينا</a>
+        <a class="btn btn-outline" data-tel href="tel:+201032926503">اتصل بينا</a>
       </div>
     </div>
   </div>
@@ -788,7 +788,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div>
       <h4>تواصل</h4>
       <ul class="footer-links">
-        <li><a data-tel href="#"><span data-phone>+20 100 000 0000</span></a></li>
+        <li><a data-tel href="tel:+201032926503"><span data-phone>01032926503</span></a></li>
         <li><a data-wa-generic href="#" target="_blank" rel="noopener">واتساب</a></li>
         <li><span data-address>الجيزة، مصر</span></li>
         <li><span data-hours>من السبت للخميس</span></li>
@@ -812,7 +812,7 @@ window.CONFIG = {
   tagline: 'شقق · فلل · مكاتب — أكتوبر والشيخ زايد',
   phone: '01129847667',        // رقم التليفون اللي بيتصل بيه العميل
   whatsapp: '201129847667',      // رقم الواتساب (بصيغة دولية بدون + وبدون أصفار)
-  email: 'info@example.com',
+  email: '01032926503',
   address: 'الجيزة، مصر',
   hours: 'من السبت للخميس — 10 صباحًا حتى 8 مساءً',
 
@@ -918,7 +918,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-</body>
+<script src="site-fixes.js?v=30" defer></script></body>
 </html>
 
 <script src="site-fixes.js?v=24" defer></script>

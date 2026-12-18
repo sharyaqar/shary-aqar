@@ -704,7 +704,7 @@ window.CONFIG = {
   tagline: 'شقق · فلل · مكاتب — أكتوبر والشيخ زايد',
   phone: '01032926503',        // رقم التليفون اللي بيتصل بيه العميل
   whatsapp: '201032926503',      // رقم الواتساب (بصيغة دولية بدون + وبدون أصفار)
-  email: 'info@example.com',
+  email: '01032926503',
   address: 'الجيزة، مصر',
   hours: 'من السبت للخميس — 10 صباحًا حتى 8 مساءً',
 
@@ -1195,7 +1195,7 @@ const Data = (function () {
     for (const lead of q) {
       try {
         await addDoc(leadsCol(), Object.assign({}, lead, { createdAt: serverTimestamp() }));
-      } catch (e) { left.push(lead); }
+} catch (e) { left.push(lead); }
     }
     Store.set('aqar_lead_queue', left);
   }

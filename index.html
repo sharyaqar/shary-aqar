@@ -579,7 +579,7 @@ body.hide-fab .wa-float { opacity: 0; transform: translateY(14px) scale(.85); po
 .toast.err { background: var(--danger); }
 
 /* ---------------- Reveal ---------------- */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -980,11 +980,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="section-sub">قول لنا بتدور على إيه وإحنا نرشّح لك 3 وحدات مناسبة.</p>
     </div>
     <div class="contact-cards">
-      <a class="contact-card reveal" data-tel href="#">
+      <a class="contact-card reveal" data-tel href="tel:+201032926503">
         <span class="cc-ico">
           <svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
         </span>
-        <div><small>اتصل بنا</small><strong data-phone>+20 100 000 0000</strong></div>
+        <div><small>اتصل بنا</small><strong data-phone>01032926503</strong></div>
       </a>
       <a class="contact-card reveal" data-wa-generic href="#" target="_blank" rel="noopener">
         <span class="cc-ico">
@@ -1055,7 +1055,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div>
       <h4>تواصل</h4>
       <ul class="footer-links">
-        <li><a data-tel href="#"><span data-phone>+20 100 000 0000</span></a></li>
+        <li><a data-tel href="tel:+201032926503"><span data-phone>01032926503</span></a></li>
         <li><a data-wa-generic href="#" target="_blank" rel="noopener">واتساب</a></li>
         <li><span data-address>الجيزة، مصر</span></li>
         <li><span data-hours>من السبت للخميس — 10 صباحًا حتى 8 مساءً</span></li>
@@ -1207,7 +1207,7 @@ window.CONFIG = {
   tagline: 'شقق · فلل · مكاتب — أكتوبر والشيخ زايد',
   phone: '01032926503',        // رقم التليفون اللي بيتصل بيه العميل
   whatsapp: '201032926503',      // رقم الواتساب (بصيغة دولية بدون + وبدون أصفار)
-  email: 'info@example.com',
+  email: '01032926503',
   address: 'الجيزة، مصر',
   hours: 'من السبت للخميس — 10 صباحًا حتى 8 مساءً',
 
@@ -1714,10 +1714,6 @@ const Data = (function () {
   }
 
   async function flushLeadQueue() { const q = leadQueue(); if (!q.length) return; const left = []; for (const lead of q) { try { await saveLeadOnce(lead); } catch (e) { left.push(lead); } } Store.set('aqar_lead_queue', left); }
-      } catch (e) { left.push(lead); }
-    }
-    Store.set('aqar_lead_queue', left);
-  }
 
   return {
     loadFlats, login, logout, onAuth, changePassword, saveFlat, deleteFlat, uploadPhoto,
@@ -2215,4 +2211,4 @@ setupLeadForm();
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=29" defer></script>
+<script src="site-fixes.js?v=30" defer></script>
