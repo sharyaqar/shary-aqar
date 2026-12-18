@@ -489,3 +489,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* v38b: about/terms page-hero heading contrast (white on navy). */
 (function(){var st=document.createElement('style');st.id='sa-v38-hero-contrast';st.textContent='.page-hero h1{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.35)}.page-hero p{color:#E6EEF7!important}.page-hero .breadcrumb,.page-hero .breadcrumb a,.page-hero .breadcrumb span{color:#CBD8E8!important}.page-hero .breadcrumb a:hover{color:#F7941E!important}';document.head.appendChild(st);})();
+
+/* v39: map rescue (Leaflet fallback + area markers), correct fDistrict/leadArea/lead link. */
+(function(){
+'use strict';
+var AREAS=['الشيخ زايد','6 أكتوبر','حدائق أكتوبر'];
+function ensure(sel,first,last){if(!sel)return;var vals=[].map.call(sel.options,function(o){return o.value;});if(!AREAS.some(function(a){return vals.indexOf(a)<0;}))return;var cur=sel.value;var extra=vals.filter(function(v){return v&&AREAS.indexOf(v)<0&&v!=='غيرها';});var all=[first].concat(AREAS.map(function(a){return[a,a];})).concat(extra.map(function(v){return[v,v];}));if(last)all.push(last);sel.innerHTML='';all.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];sel.appendChild(o);});sel.value=cur;}
+function fix(){ensure(document.getElementById('fDistrict'),['','كل المناطق'],null);ensure(document.getElementById('leadArea'),['','مفتوح'],['غيرها','غيرها']);document.querySelectorAll('#saDotsMenu a').forEach(function(a){if(a.getAttribute('href')==='#lead'||a.getAttribute('href')==='index.html#lead')a.setAttribute('href',a.getAttribute('href').replace('#lead','#leadSection'));});}
+fix();setInterval(fix,700);
+var map=null,tries=0;
+function addCss(){if(document.querySelector('link[href*="leaflet"]'))return;var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);}
+function init(){var el=document.getElementById('mapCanvas');if(!el||map)return true;if(el.classList.contains('leaflet-container'))return true;if(!window.L)return false;addCss();el.style.minHeight='420px';el.style.width='100%';try{map=L.map(el,{scrollWheelZoom:false}).setView([29.985,30.955],11);}catch(e){return true;}
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+var pts=[['الشيخ زايد',30.0131,30.9876],['6 أكتوبر',29.9765,30.9295],['حدائق أكتوبر',29.902,30.91]];
+var icon=L.divIcon({className:'',html:'<div style="width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#F7941E;border:3px solid #10243E;box-shadow:0 6px 14px rgba(0,0,0,.35)"></div>',iconSize:[26,26],iconAnchor:[13,24]});
+var bounds=[];pts.forEach(function(p){L.marker([p[1],p[2]],{icon:icon}).addTo(map).bindPopup('<b>'+p[0]+'</b>');bounds.push([p[1],p[2]]);});
+map.fitBounds(bounds,{padding:[36,36]});
+var list=document.getElementById('mapList');if(list&&!list.querySelector('[data-mapid]')){list.innerHTML='';pts.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='map-item';b.textContent='📍 '+p[0];b.onclick=function(){map.flyTo([p[1],p[2]],13,{duration:.8});};list.appendChild(b);});}
+setTimeout(function(){if(map)map.invalidateSize();},350);
+if('IntersectionObserver' in window){new IntersectionObserver(function(es){if(es[0].isIntersecting&&map)setTimeout(function(){map.invalidateSize();},120);}).observe(el);}
+return true;}
+function attempt(){tries++;if(init())return;if(tries===2&&!window.L){addCss();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=function(){init();};document.head.appendChild(s);}if(tries<24)setTimeout(attempt,1000);}
+setTimeout(attempt,1800);
+})();
