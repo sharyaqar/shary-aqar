@@ -439,3 +439,13 @@ run();setInterval(run,700);
 '#saDotsMenu a:hover,#saDotsMenu a:focus{background:#F28C28!important;color:#0A2540!important;outline:none}',
 '#burger{background:#0A2540!important;color:#F28C28!important;border:2px solid #F28C28!important;box-shadow:0 6px 18px rgba(8,28,51,.35)}'
 ].join('');document.head.appendChild(st);})();
+
+/* v35: animate three-dots menu opening (staggered items, reduced-motion safe). */
+(function(){var st=document.createElement('style');st.id='sa-v35-menu-animation';st.textContent=[
+'@keyframes saDotsIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}',
+'@keyframes saDotsItem{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}',
+'#saDotsMenu.open{animation:saDotsIn .28s cubic-bezier(.2,.9,.25,1.15) both;transform-origin:top left}',
+'#saDotsMenu.open a{animation:saDotsItem .3s ease both}',
+'#saDotsMenu.open a:nth-child(2){animation-delay:.03s}#saDotsMenu.open a:nth-child(3){animation-delay:.06s}#saDotsMenu.open a:nth-child(4){animation-delay:.09s}#saDotsMenu.open a:nth-child(5){animation-delay:.12s}#saDotsMenu.open a:nth-child(6){animation-delay:.15s}#saDotsMenu.open a:nth-child(7){animation-delay:.18s}#saDotsMenu.open a:nth-child(8){animation-delay:.21s}',
+'@media (prefers-reduced-motion:reduce){#saDotsMenu.open,#saDotsMenu.open a{animation:none}}'
+].join('');document.head.appendChild(st);})();
