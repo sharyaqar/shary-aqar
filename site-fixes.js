@@ -1,4 +1,4 @@
-if(!window.__saV25){window.__saV25=1;window.__saIds=[];window.__saLoad=1;var __saSI=setInterval;setInterval=function(){var i=__saSI.apply(window,arguments);if(window.__saLoad)__saIds.push(i);return i};
+if(!window.__saV26){window.__saV26=1;window.__saIds=[];window.__saLoad=1;var __saSI=setInterval;setInterval=function(){var i=__saSI.apply(window,arguments);if(window.__saLoad)__saIds.push(i);return i};
                     /* SHARY AQAR responsive + iPhone/Android Safari, admin RTL overflow, final logo, share, OG, open site. */
 (function(){
 var css=[
@@ -303,8 +303,8 @@ var n=s.querySelector('b'),l=s.querySelector('span');
 if(n&&n.textContent!==vals[i])n.textContent=vals[i];
 if(l&&l.textContent!==labs[i])l.textContent=labs[i];
 });
-var detail=document.getElementById('detail'),gate=document.getElementById('leadGate');
-if(document.body&&((detail&&!detail.hidden)||(gate&&!gate.hidden)))document.body.classList.add('locked');
+var detail=document.getElementById('detail');
+if(document.body&&((detail&&!detail.hidden)))document.body.classList.add('locked');
 var chip=document.getElementById('headerChip'),logged=!!(chip&&!chip.hidden);
 try{logged=logged||!!localStorage.getItem('sa_user');}catch(e){}
 var lo=document.getElementById('logoutBtn');
@@ -322,7 +322,7 @@ watch();
 });
 function watch(){
 var opts={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']};
-document.querySelectorAll('header,footer,#stats,#detail,#leadGate').forEach(function(el){mo.observe(el,opts);});
+document.querySelectorAll('header,footer,#stats,#detail').forEach(function(el){mo.observe(el,opts);});
 if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['class']});
 }
 watch();
