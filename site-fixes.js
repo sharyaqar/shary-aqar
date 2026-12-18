@@ -1,4 +1,4 @@
-if(!window.__saV27){window.__saV27=1;window.__saIds=[];window.__saLoad=1;var __saSI=setInterval;setInterval=function(){var i=__saSI.apply(window,arguments);if(window.__saLoad)__saIds.push(i);return i};
+if(!window.__saV28){window.__saV28=1;window.__saIds=[];window.__saLoad=1;var __saSI=setInterval;setInterval=function(){var i=__saSI.apply(window,arguments);if(window.__saLoad)__saIds.push(i);return i};
                     /* SHARY AQAR responsive + iPhone/Android Safari, admin RTL overflow, final logo, share, OG, open site. */
 (function(){
 var css=[
@@ -287,7 +287,7 @@ var texts=brand.querySelectorAll('.sa-brand-text');
 if(!texts.length)brand.appendChild(makeText());
 for(i=1;i<texts.length;i++)texts[i].remove();
 }
-function normalize(){
+function normalize(){var ls=document.getElementById('leadSection'),fl=document.getElementById('flats');if(ls&&fl&&fl.parentNode&&ls.parentNode!==fl.parentNode)fl.parentNode.insertBefore(ls,fl);
 document.querySelectorAll('footer').forEach(function(f){
 var brand=f.querySelector('.brand');
 Array.prototype.slice.call(f.children).forEach(function(ch){
