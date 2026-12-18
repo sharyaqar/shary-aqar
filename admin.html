@@ -1516,17 +1516,17 @@ const Data = (function () {
   async function addFiles(files) {
     const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
     if (!arr.length) return;
-    toast('بنرفع ' + arr.length + ' صورة…');
+    toast('بنرفع ' + arr.length + ' صورة…'); const uploaded = [];
     for (const file of arr) {
       try {
         const url = await Data.uploadPhoto(file);
-        images.push(url);
+        images.push(url); uploaded.push(url);
         renderThumbs();
       } catch (e) {
         toast('فشل رفع صورة: ' + e.message, 'err');
       }
     }
-    toast('تم رفع الصور', 'ok');
+    if (uploaded.length) { const r = await window.__saAutoSaveUnit(uploaded); if (!r.ok) toast('تم رفع الصور — أكمل الكود والعنوان والسعر ثم احفظ', 'ok'); } else toast('تم رفع الصور', 'ok');
   }
 
   function collectFlat() {
