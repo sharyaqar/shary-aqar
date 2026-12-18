@@ -414,3 +414,19 @@ fetch('https://firestore.googleapis.com/v1/projects/shary-aqar/databases/(defaul
 
 /* v32: remove footer social icons (data-social links, keep map) */
 (function(){function kill(){document.querySelectorAll('footer .socials,footer a[data-social]:not([data-social="maps"])').forEach(function(e){e.remove()})}if(document.readyState!=='loading')kill();else document.addEventListener('DOMContentLoaded',kill);setInterval(kill,1200)})();
+
+/* v33: full three-dots menu, restored original areas, WhatsApp icon in unit detail (link/message unchanged). */
+(function(){
+'use strict';
+var AREAS=['الشيخ زايد','6 أكتوبر','حدائق أكتوبر'];
+var MENU=[['العقارات','#flats'],['الخريطة','#map'],['تعريف بالموقع','about.html'],['الشروط','terms.html'],['سياسة الخصوصية','privacy.html'],['سجل اهتمامك','#lead'],['اتصل بنا','#contact'],['صفحة الأدمن','admin.html']];
+function isHome(){return /(^|\/)(index\.html)?$/.test(location.pathname);}
+function hrefFor(h){if(h.charAt(0)==='#')return isHome()?h:'index.html'+h;return h;}
+function fixMenu(){var m=document.getElementById('saDotsMenu');if(!m)return;m.style.maxHeight='calc(100dvh - 90px)';m.style.overflowY='auto';var labels=[].map.call(m.querySelectorAll('a'),function(a){return a.textContent.trim();});if(labels.join('|')===MENU.map(function(x){return x[0];}).join('|'))return;m.innerHTML='';MENU.forEach(function(x){var a=document.createElement('a');a.href=hrefFor(x[1]);a.textContent=x[0];m.appendChild(a);});}
+function ensureSelect(sel,first,last){if(!sel)return;var vals=[].map.call(sel.options,function(o){return o.value;});if(!AREAS.some(function(a){return vals.indexOf(a)<0;}))return;var cur=sel.value;var extra=vals.filter(function(v){return v&&AREAS.indexOf(v)<0&&v!=='غيرها'&&v!=='مفتوح';});var all=[first].concat(AREAS.map(function(a){return [a,a];})).concat(extra.map(function(v){return [v,v];}));if(last)all.push(last);sel.innerHTML='';all.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];sel.appendChild(o);});sel.value=cur;}
+function fixAreas(){ensureSelect(document.getElementById('districtFilter'),['','كل المناطق'],null);ensureSelect(document.getElementById('leadArea'),['مفتوح','مفتوح لأي منطقة'],['غيرها','غيرها']);}
+function fixWa(){document.querySelectorAll('.sa-d-wa,#dWa').forEach(function(a){if(a.querySelector('svg.sa-wa-ico'))return;var txt=(a.textContent||'').replace(/💬/g,'').replace(/\s+/g,' ').trim()||'واتساب';a.innerHTML='<svg class="sa-wa-ico" viewBox="0 0 32 32" width="25" height="25" aria-hidden="true" focusable="false" style="flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))"><path fill="#fff" d="M16 2.8A13.2 13.2 0 0 0 4.9 22.2L2.8 29.2l7.2-1.9A13.2 13.2 0 1 0 16 2.8z"/><path fill="#128C4B" transform="translate(7.4 7.4) scale(.72)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';var s=document.createElement('span');s.textContent=txt;a.appendChild(s);a.style.display='flex';a.style.width='100%';a.style.boxSizing='border-box';a.style.alignItems='center';a.style.justifyContent='center';a.style.gap='9px';});}
+function run(){try{fixMenu();}catch(e){}try{fixAreas();}catch(e){}try{fixWa();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);
+run();setInterval(run,700);
+})();
