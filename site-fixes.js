@@ -430,3 +430,12 @@ function run(){try{fixMenu();}catch(e){}try{fixAreas();}catch(e){}try{fixWa();}c
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);
 run();setInterval(run,700);
 })();
+
+/* v34: dots menu in site identity (navy #0A2540 / orange #F28C28). */
+(function(){var st=document.createElement('style');st.id='sa-v34-menu-style';st.textContent=[
+'#saDotsMenu{background:linear-gradient(160deg,#0A2540,#081C33)!important;border:2px solid #F28C28!important;border-radius:16px!important;box-shadow:0 18px 44px rgba(8,28,51,.45)!important;padding:8px!important;min-width:248px!important}',
+'#saDotsMenu a{color:#fff!important;padding:11px 14px!important;border-bottom:1px solid rgba(255,255,255,.13);border-radius:10px!important;font-weight:700}',
+'#saDotsMenu a:last-child{border-bottom:0}',
+'#saDotsMenu a:hover,#saDotsMenu a:focus{background:#F28C28!important;color:#0A2540!important;outline:none}',
+'#burger{background:#0A2540!important;color:#F28C28!important;border:2px solid #F28C28!important;box-shadow:0 6px 18px rgba(8,28,51,.35)}'
+].join('');document.head.appendChild(st);})();
