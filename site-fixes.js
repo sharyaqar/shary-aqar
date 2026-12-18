@@ -449,3 +449,6 @@ run();setInterval(run,700);
 '#saDotsMenu.open a:nth-child(2){animation-delay:.03s}#saDotsMenu.open a:nth-child(3){animation-delay:.06s}#saDotsMenu.open a:nth-child(4){animation-delay:.09s}#saDotsMenu.open a:nth-child(5){animation-delay:.12s}#saDotsMenu.open a:nth-child(6){animation-delay:.15s}#saDotsMenu.open a:nth-child(7){animation-delay:.18s}#saDotsMenu.open a:nth-child(8){animation-delay:.21s}',
 '@media (prefers-reduced-motion:reduce){#saDotsMenu.open,#saDotsMenu.open a{animation:none}}'
 ].join('');document.head.appendChild(st);})();
+
+/* v36: exact site identity colors for dots menu (navy #10243E / orange #F7941E). */
+(function(){var st=document.createElement('style');st.id='sa-v36-menu-identity';st.textContent='#saDotsMenu{background:linear-gradient(160deg,#10243E,#0B1A2E)!important;border-color:#F7941E!important}#saDotsMenu a:hover,#saDotsMenu a:focus{background:#F7941E!important;color:#10243E!important}#burger{background:#10243E!important;color:#F7941E!important;border-color:#F7941E!important}';document.head.appendChild(st);})();
