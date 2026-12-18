@@ -462,15 +462,11 @@ body.hide-fab .wa-float { opacity: 0; transform: translateY(14px) scale(.85); po
 }
 
 /* ---------------- Lead gate ---------------- */
-.lead-gate {
-  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 1rem;
-  background: rgba(9,18,29,.72); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
-  animation: fadeIn .3s both;
-}
+.lead-gate { position: static; display: block; padding: clamp(2.4rem, 6vw, 3.8rem) 1rem; background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); scroll-margin-top: calc(var(--header-h) + 8px); }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .lead-card {
-  width: min(520px, 100%); background: #fff; border-radius: 24px; padding: 1.5rem 1.4rem 1.3rem;
-  box-shadow: 0 30px 80px rgba(0,0,0,.4); max-height: calc(100vh - 2rem); max-height: calc(100svh - 2rem); overflow-y: auto;
+  width: min(680px, 100%); margin-inline: auto; background: #fff; border-radius: 24px; padding: 1.5rem 1.4rem 1.3rem;
+  box-shadow: 0 30px 80px rgba(0,0,0,.4); 
   animation: popIn .45s cubic-bezier(.2,.9,.25,1.05) both;
 }
 @keyframes popIn { from { opacity: 0; transform: translateY(28px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -496,35 +492,9 @@ body.hide-fab .wa-float { opacity: 0; transform: translateY(14px) scale(.85); po
 .lf-field input.invalid { border-color: var(--danger); background: #fdf2f1; }
 .err { color: var(--danger); font-size: .74rem; min-height: 1em; }
 .lf-privacy { font-size: .72rem; color: var(--muted); text-align: center; margin: .7rem 0 0; }
-/* تسجيل الدخول بجوجل (العملاء) */
-.google-btn {
-  width: 100%; display: flex; align-items: center; justify-content: center; gap: .6rem;
-  background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px;
-  padding: .78rem .85rem; font-family: inherit; font-size: .98rem; font-weight: 700; cursor: pointer;
-  transition: border-color .2s, box-shadow .2s, transform .2s;
-}
-.google-btn:hover { border-color: var(--gold); box-shadow: 0 6px 18px rgba(9,18,29,.1); transform: translateY(-1px); }
-.google-btn:disabled { opacity: .6; cursor: wait; transform: none; }
-.google-btn svg { width: 20px; height: 20px; flex: none; }
-.lead-step-note { font-size: .82rem; color: var(--muted); text-align: center; margin: .7rem 0 0; }
-.lead-google-err { text-align: center; margin: .5rem 0 0; }
-.user-chip {
-  display: flex; align-items: center; gap: .55rem; background: var(--cream);
-  border: 1.5px solid var(--line); border-radius: 999px; padding: .35rem .45rem .35rem .8rem;
-  font-size: .85rem; font-weight: 700; color: var(--ink); max-width: 100%;
-}
-[dir="rtl"] .user-chip { padding: .35rem .8rem .35rem .45rem; }
-.user-chip img, .user-chip .chip-initial {
-  width: 28px; height: 28px; border-radius: 50%; flex: none; object-fit: cover;
-  display: grid; place-items: center; background: var(--navy); color: var(--gold-2); font-size: .8rem;
-}
-.user-chip .chip-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-chip .chip-out {
-  flex: none; border: 0; background: rgba(9,18,29,.07); color: var(--ink); cursor: pointer;
-  border-radius: 999px; padding: .3rem .65rem; font-family: inherit; font-size: .74rem; font-weight: 700;
-}
-.user-chip .chip-out:hover { background: rgba(9,18,29,.14); }
-.lead-chip { justify-content: center; margin-bottom: .2rem; }
+/* Optional lead form (no sign-in for clients) */
+.header-lead span { white-space: nowrap; }
+@media (max-width: 699px) { .header-lead { display: inline-flex !important; padding: .45rem .7rem; } .header-lead span { display: inline !important; font-size: .78rem; } }
 .header-google {
   display: none; align-items: center; gap: .45rem; background: rgba(255,255,255,.1);
   border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px;
@@ -743,23 +713,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <a href="#flats">العقارات</a>
       <a href="#map">الخريطة</a>
       <a href="#about">عن المكتب</a>
-      <a href="#contact">اتصل بنا</a>
+      <a href="#leadSection">سجّل اهتمامك</a>
+          <a href="#contact">اتصل بنا</a>
       <a href="about.html" class="nav-extra">من نحن</a>
       <a href="terms.html" class="nav-extra">الشروط والأحكام</a>
       <a href="admin.html" class="nav-extra">لوحة الأدمن</a>
     </nav>
 
     <div class="header-actions">
-      <button class="header-google" id="headerGoogleBtn" type="button" aria-label="تسجيل الدخول بجوجل">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        <span>تسجيل الدخول بجوجل</span>
-      </button>
-      <div class="user-chip header-chip" id="headerChip" hidden>
-        <img id="headerChipImg" alt="" referrerpolicy="no-referrer" hidden />
-        <span class="chip-initial" id="headerChipInitial" hidden></span>
-        <span class="chip-name" id="headerChipName"></span>
-        <button class="chip-out" id="headerSignOut" type="button">تسجيل الخروج</button>
-      </div>
+      <a class="header-google header-lead" href="#leadSection" aria-label="سجّل اهتمامك (اختياري)"><span>سجّل اهتمامك</span></a>
+      <!-- Google sign-in is admin-only: admin.html -->
       <a class="btn btn-gold btn-sm header-cta" data-wa-generic href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" class="ico"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.6 7.8c.3-.6.6-.6.9-.6h.6c.2 0 .5 0 .7.5l.8 1.9c.1.3 0 .5-.1.7l-.5.6c-.2.2-.3.4-.1.7.5.9 1.5 1.9 2.4 2.3.3.1.5.1.7-.1l.6-.6c.2-.2.4-.3.7-.2l1.9.9c.3.1.5.3.5.6 0 .8-.4 1.6-1 1.9-.6.4-1.4.5-2.3.2-1.8-.5-3.6-1.8-4.9-3.4-.9-1.1-1.5-2.4-1.6-3.4-.1-.8.1-1.5.4-2Z" fill="currentColor"/></svg>
         <span>واتساب</span>
@@ -1085,7 +1048,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <li><a href="#map">الخريطة</a></li>
         <li><a href="about.html">تعريف بالموقع</a></li>
         <li><a href="terms.html">الشروط والأحكام</a></li><li><a href="privacy.html">سياسة الخصوصية</a></li>
-        <li><a href="#contact">اتصل بنا</a></li>
+        <li><a href="#leadSection">سجّل اهتمامك</a>
+          <a href="#contact">اتصل بنا</a></li>
       </ul>
     </div>
     <div>
@@ -1105,9 +1069,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 </footer>
 
 
-<!-- ===================== نموذج العميل (إجباري) ===================== -->
-<div class="lead-gate" id="leadGate" hidden>
-  <div class="lead-card" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+<!-- Optional lead form: clearly visible inside the site, no sign-in gate -->
+<section class="lead-gate lead-inline" id="leadSection" aria-labelledby="leadTitle">
+  <div class="lead-card">
     <div class="lead-top">
       <span class="lead-logo">
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -1115,26 +1079,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <path d="M11 24v14h9V28h8v10h9V24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>
-      <h2 id="leadTitle">أهلًا بيك</h2>
-      <p>سجّل دخولك بجوجل الأول، وبعدها سيب لنا بياناتك مرة واحدة، ونبعتلك الوحدات اللي تناسبك أول ما تنزل.</p>
+      <h2 id="leadTitle">سجّل اهتمامك (اختياري)</h2>
+        <p>الموقع مفتوح للكل من غير تسجيل دخول. لو حابب، سيب بياناتك هنا وهنكلمك بالوحدات اللي تناسبك أول ما تنزل.</p>
     </div>
-    <!-- الخطوة 1: تسجيل الدخول بجوجل (إجباري) -->
-    <div id="leadStepGoogle">
-      <button class="google-btn" id="leadGoogleBtn" type="button">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        <span>تسجيل الدخول بجوجل</span>
-      </button>
-      <p class="lead-step-note">الدخول بجوجل خطوة أولى، وبعدها هتملأ بياناتك على طول.</p>
-      <p class="err lead-google-err" id="leadGoogleErr"></p>
-    </div>
-    <!-- الخطوة 2: بيانات العميل (بتظهر بعد تسجيل الدخول) -->
-    <form id="leadForm" novalidate hidden>
-      <div class="user-chip lead-chip" id="leadChip" hidden>
-        <img id="leadChipImg" alt="" referrerpolicy="no-referrer" hidden />
-        <span class="chip-initial" id="leadChipInitial" hidden></span>
-        <span class="chip-name" id="leadChipName"></span>
-        <button class="chip-out" id="leadSignOut" type="button">تسجيل الخروج</button>
-      </div>
+    <form id="leadForm" novalidate>
+      <!-- Voluntary data only; no account needed -->
       <div class="lf-row">
         <div class="lf-field">
           <label for="leadName">الاسم <span>*</span></label>
@@ -1180,16 +1129,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </select>
       </div>
       <button class="btn btn-gold btn-block" type="submit" id="leadSubmit">
-        <span>دخول الموقع</span>
+        <span>ابعت بياناتي</span>
       </button>
-      <p class="lf-privacy">بياناتك بتوصل للمكتب على طول، ومش بتظهر لحد تاني.</p>
+      <p class="lf-privacy">الإرسال اختياري تمامًا، وبياناتك بتروح للإدارة بس عشان نكلمك بالوحدات المناسبة. تقدر تتصفح الموقع كله من غير ما تسجّل.</p>
     </form>
     <div class="lead-done" id="leadDone" hidden>
       <div class="tick">
         <svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <h3>تمام، وصلتنا بياناتك</h3>
-      <p>أهلًا <b id="leadHello">بيك</b>، هتلاقي الوحدات تحت وكل واحدة فيها زرار واتساب.</p>
+      <p>أهلًا <b id="leadHello">بيك</b>، وصلت بياناتك للإدارة وهنكلمك بالوحدات اللي تناسبك. كمّل تصفح الموقع عادي.</p>
     </div>
   </div>
 </div>
@@ -1236,18 +1185,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="detail-code">كود الوحدة: <b id="dCode"></b></p>
     </div>
   </div>
-</div>
+</section>
 
 <div id="toast" class="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, limit, runTransaction, serverTimestamp }
+import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, limit, runTransaction, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   reauthenticateWithCredential, EmailAuthProvider, updatePassword,
-  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult }
+  }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 /* =========================================================
    إعدادات الموقع — عدّل من هنا بس
@@ -1628,39 +1577,7 @@ const Data = (function () {
       cb(user && isAdminEmail(user.email) ? user : null));
   }
 
-  /* ---------- دخول العملاء بجوجل ---------- */
-  const googleProvider = new GoogleAuthProvider();
-
-  async function googleSignIn() {
-    try {
-      googleProvider.setCustomParameters({prompt:'select_account'});const cred=await signInWithPopup(auth,googleProvider);
-      return cred.user;
-    } catch (e) {
-      const code = e && e.code || '';
-      // النافذة اتحجبت أو اتقفلت — نكمّل بتحويل الصفحة كلها لجوجل وترجع
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
-          code === 'auth/cancelled-popup-request' || code === 'auth/internal-error') {
-        await signInWithRedirect(auth, googleProvider);
-        return null; // الصفحة هتتحوّل، والنتيجة بتتقرأ بعد الرجوع
-      }
-      throw e;
-    }
-  }
-
-  // إكمال تسجيل الدخول بعد الرجوع من تحويل جوجل (لو حصل)
-  function googleRedirectResult() {
-    return getRedirectResult(auth).catch(e => {
-      console.warn('google redirect result failed', e);
-      return null;
-    });
-  }
-
-  // حالة دخول العميل (أي مستخدم، مش الإدارة بس)
-  function onClientAuth(cb) {
-    return onAuthStateChanged(auth, user => cb(user || null));
-  }
-
-  function currentUser() { return auth.currentUser; }
+  /* Google sign-in is admin-only (admin.html); clients browse freely. */
 
   async function changePassword(current, next) {
     const user = auth.currentUser;
@@ -1745,22 +1662,30 @@ const Data = (function () {
     return { name: data.name, phone: data.phone, intent: data.intent || '', area: data.area || '', budget: data.budget || '', source: data.source || '', page: data.page || '' };
   }
 
+  function normalizeLeadPhone(phone) {
+    let d = String(phone || '').replace(/\D/g, '');
+    if (d.startsWith('0020')) d = d.slice(4);
+    else if (d.startsWith('20') && d.length === 12) d = d.slice(2);
+    if (d.length === 10 && d.startsWith('1')) d = '0' + d;
+    return d;
+  }
+  // Optional voluntary form: no account needed. Each submission is a new
+  // lead for the admin list (+ Telegram). No uid/email is stored.
   async function saveLeadOnce(record) {
-    const user = auth.currentUser;
-    if (!user) throw new Error('lead requires sign-in');
-    const existing = await findLeadForUser(user);
-    if (existing && existing.id !== user.uid) {
-      await updateDoc(existing.ref, leadUpdateFields(record));
-      return { id: existing.id, existing: true };
-    }
-    const ref = doc(db, 'leads', user.uid);
-    let wasExisting = false;
-    await runTransaction(db, async (tx) => {
-      const snap = await tx.get(ref);
-      if (snap.exists()) { wasExisting = true; tx.update(ref, leadUpdateFields(record)); }
-      else tx.set(ref, Object.assign({}, record, { uid: user.uid, email: user.email, createdAt: serverTimestamp() }));
-    });
-    return { id: user.uid, existing: wasExisting };
+    const clean = {
+      name: String(record.name || '').trim().slice(0, 100),
+      phone: normalizeLeadPhone(record.phone),
+      intent: String(record.intent || '').slice(0, 100),
+      area: String(record.area || '').slice(0, 100),
+      budget: String(record.budget || '').slice(0, 100),
+      source: String(record.source || 'نموذج اختياري').slice(0, 100),
+      page: String(record.page || location.href).slice(0, 200),
+      status: 'new',
+      created: String(record.created || new Date().toISOString()).slice(0, 40),
+      createdAt: serverTimestamp()
+    };
+    const ref = await addDoc(leadsCol(), clean);
+    return { id: ref.id, existing: false };
   }
 
   async function addLead(lead) {
@@ -1770,7 +1695,7 @@ const Data = (function () {
       return { ok: true, queued: false, id: saved.id, existing: saved.existing };
     } catch (e) {
       if (typeof e !== 'undefined' && e && e.code === 'permission-denied') throw e; const q = Store.get('aqar_lead_queue', []);
-      const key = record.uid || leadEmailKey(record.email); const rest = q.filter(item => (item.uid || leadEmailKey(item.email)) !== key); rest.push(record); q.length = 0; q.push.apply(q, rest);
+      const key = normalizeLeadPhone(record.phone); const rest = q.filter(item => normalizeLeadPhone(item.phone) !== key); q.length = 0; q.push(...rest, record);
       Store.set('aqar_lead_queue', q);
       return { ok: true, queued: true, id: null, existing: false };
     }
@@ -1802,8 +1727,7 @@ const Data = (function () {
 
   return {
     loadFlats, login, logout, onAuth, changePassword, saveFlat, deleteFlat, uploadPhoto,
-    googleSignIn, googleRedirectResult, onClientAuth, currentUser,
-    addLead, findLeadForUser, loadLeads, deleteLead, flushLeadQueue,
+    addLead, loadLeads, deleteLead, flushLeadQueue,
     isLive, demoFlats
   };
 })();
@@ -2191,152 +2115,50 @@ function waLink(flat) {
     if (detailMap) { detailMap.remove(); detailMap = null; }
   }
 
-  /* ---------------- نموذج العميل ----------------
-     خطوتين إجباريتين: 1) تسجيل الدخول بجوجل 2) ملء البيانات.
-     البوابة ما بتفتحش غير بعد إرسال الفورم، والإتمام بيتحفظ
-     مربوط بـ uid بتاع حساب جوجل. */
-  const LEAD_KEY = 'aqar_lead_v1';
-  let currentClient = null;   // مستخدم جوجل الحالي (أو null)
-  let authResolved = false;   // أول رد من Firebase Auth وصل؟
-  let lastPrefill = '';       // آخر اسم اتملأ تلقائياً من جوجل
+  /* ---------------- Optional lead form ----------------
+   Site is open to everyone; no Google sign-in gate for clients.
+   The form is a clearly visible section inside the page, moved
+   right after the hero. Submitting is voluntary; data goes to
+   the admin Firestore list + Telegram (telegram-notify.js). */
+function setupLeadSection() {
+  const section = $('#leadSection');
+  const flats = $('#flats');
+  if (section && flats && flats.parentNode) flats.parentNode.insertBefore(section, flats);
+  document.body.classList.remove('locked');
+  try { Data.flushLeadQueue(); } catch (e) {}
+}
+  
+  
 
-  let leadLookupFor = null;
-  let leadLookupPending = false;
-  function markLeadCompleted(leadId) {
-    Store.set(LEAD_KEY, { uid: currentClient && currentClient.uid, email: (currentClient && currentClient.email) || '', leadId: leadId || null, at: Date.now() });
-  }
-  function leadCompleted() {
-    const saved = Store.get(LEAD_KEY, null);
-    return !!(saved && currentClient && ((saved.uid && saved.uid === currentClient.uid) || (saved.email && currentClient.email && String(saved.email).toLowerCase() === String(currentClient.email).toLowerCase())));
-  }
+  
 
-  function renderGateStep() {
-    const signedIn = !!currentClient;
-    $('#leadStepGoogle').hidden = signedIn;
-    const form = $('#leadForm');
-    if (!$('#leadDone').hidden && leadCompleted()) return; // شاشة "تمام" ظاهرة بعد الإتمام
-    $('#leadDone').hidden = true;
-    form.hidden = !signedIn;
-  }
+  
 
-  function openGate() {
-    renderGateStep();
-    const gate = $('#leadGate');
-    gate.hidden = false;
-    document.body.classList.add('locked');
-    if (currentClient) setTimeout(() => $('#leadPhone').focus(), 300);
-  }
+  
 
-  function closeGate() {
-    $('#leadGate').hidden = true;
-    document.body.classList.remove('locked');
-  }
+  
+  
 
-  // البوابة تظهر لأي زائر ما كمّلش الخطوتين بحسابه الحالي
-  function syncGate() {
-  // Already registered (maybe on another device/browser)? Check
-    // Firestore by uid/email before showing the form again.
-    if (!leadCompleted() && currentClient && leadLookupFor !== currentClient.uid) {
-      const uid = currentClient.uid;
-      leadLookupFor = uid;
-      leadLookupPending = true;
-      closeGate();
-      const lookup = Data.findLeadForUser(currentClient);
-      lookup.then(found => { if (found && currentClient && currentClient.uid === uid) { markLeadCompleted(found.id); leadLookupPending = false; syncGate(); } }).catch(() => {});
-      Promise.race([lookup, new Promise(resolve => setTimeout(() => resolve(null), 5000))]).then(found => { leadLookupPending = false; if (found && currentClient && currentClient.uid === uid) markLeadCompleted(found.id); syncGate(); }).catch(() => { leadLookupPending = false; syncGate(); });
-      return;
-    }
-    if (leadLookupPending && !leadCompleted()) { closeGate(); return; }
-    if (leadCompleted()) { closeGate(); return; }
-    openGate();
-  }
+  
 
-  function fillChip(prefix, user) {
-    const chip = $('#' + prefix + 'Chip');
-    if (!chip) return; if (!user) { chip.hidden = true; return; }
-    const name = user.displayName || user.email || '';
-    $('#' + prefix + 'ChipName').textContent = name;
-    const img = $('#' + prefix + 'ChipImg');
-    const initial = $('#' + prefix + 'ChipInitial');
-    if (user.photoURL) {
-      img.src = user.photoURL;
-      img.hidden = false;
-      initial.hidden = true;
-      img.onerror = () => {
-        img.hidden = true;
-        initial.textContent = name.trim().charAt(0) || '؟';
-        initial.hidden = false;
-      };
-    } else {
-      img.hidden = true;
-      initial.textContent = name.trim().charAt(0) || '؟';
-      initial.hidden = false;
-    }
-    chip.hidden = false;
-  }
+  
 
-  function googleErrText(e) {
-    const code = e && e.code || '';
-    if (code === 'auth/unauthorized-domain') return 'تسجيل الدخول بجوجل مش مفعّل للدومين ده لسه — كلّم المكتب على الواتساب.';
-    if (code === 'auth/operation-not-allowed') return 'تسجيل الدخول بجوجل مش مفعّل لسه — كلّم المكتب على الواتساب.';
-    if (code === 'auth/network-request-failed') return 'في مشكلة في الاتصال، اتأكد من النت وجرّب تاني.';
-    return 'حصلت مشكلة في تسجيل الدخول بجوجل، جرّب تاني.';
-  }
+  
 
-  async function doGoogleSignIn(btn) {
-    const err = $('#leadGoogleErr');
-    if(err)err.textContent='';
-    if (btn) btn.disabled = true;
-    try {
-      await Data.googleSignIn();
-      // النجاح بيوصّل عن طريق onClientAuth وبيحرّك البوابة للخطوة 2
-    } catch (e) {
-      console.warn('google sign-in failed', e);
-      if(err)err.textContent=googleErrText(e);
-      toast(googleErrText(e), 'err');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  function setupGoogleAuth() {
-    $('#leadGoogleBtn')?.addEventListener('click', e => doGoogleSignIn(e.currentTarget));
-    $('#headerGoogleBtn').addEventListener('click', e => doGoogleSignIn(e.currentTarget));
-    const signOutClient = async () => {
-      try { await Data.logout(); } catch (e) {}
-      // onClientAuth هيعيد البوابة لخطوة تسجيل الدخول
-    };
-    $('#leadSignOut')?.addEventListener('click', signOutClient);
-    $('#headerSignOut').addEventListener('click', signOutClient);
-
-    Data.googleRedirectResult();
-    Data.onClientAuth(user => {
-      authResolved = true;
-      currentClient = user; if (!user) { leadLookupFor = null; leadLookupPending = false; }
-      // الهيدر: زرار الدخول أو شيب المستخدم
-      $('#headerGoogleBtn').hidden = !!user;
-      fillChip('header', user);
-      fillChip('lead', user);
-      // ملء الاسم من حساب جوجل (من غير ما نمسح تعديل العميل)
-      if (user && user.displayName) {
-        const nameInput = $('#leadName');
-        if (!nameInput.value.trim() || nameInput.value === lastPrefill) {
-          nameInput.value = user.displayName;
-          lastPrefill = user.displayName;
-        }
-      }
-      syncGate();
-    });
-    // لو رد Firebase اتأخر، اظهر البوابة بخطوة جوجل بدل ما الموقع يفضل مفتوح
-    setTimeout(() => { if (!authResolved) syncGate(); }, 2500);
-  }
+  
 
   function validPhone(v) {
     const digits = v.replace(/[^\d]/g, '').replace(/^20/, '0');
     return /^01[0125]\d{8}$/.test(digits);
   }
 
-  function syncBudgetOptions() { const intent = $('#leadIntent').value; const budget = $('#leadBudget'); const opts = intent === 'شقة للإيجار' ? ['10-20 ألف', '20-30 ألف', 'أكثر من 30 ألف'] : ['أقل من 2 مليون', '2 - 5 مليون', '5 - 7 مليون', 'أكثر من 7 مليون']; const cur = budget.value; budget.innerHTML = opts.map(o => '<option value="' + o + '">' + o + '</option>').join(''); if (opts.includes(cur)) budget.value = cur; } function setupLeadForm() { $('#leadIntent').addEventListener('change', syncBudgetOptions); syncBudgetOptions();
+  function syncBudgetOptions() { const intent = $('#leadIntent').value; const budget = $('#leadBudget'); const opts = intent === 'شقة للإيجار' ? ['10-20 ألف', '20-30 ألف', 'أكثر من 30 ألف'] : ['أقل من 2 مليون', '2 - 5 مليون', '5 - 7 مليون', 'أكثر من 7 مليون']; const cur = budget.value; budget.innerHTML = opts.map(o => '<option value="' + o + '">' + o + '</option>').join(''); if (opts.includes(cur)) budget.value = cur; } function setupLeadForm() {
+  const intent = $('#leadIntent');
+  if (intent) intent.addEventListener('change', syncBudgetOptions);
+  syncBudgetOptions();
+  const syncSubmit = () => { const btn = $('#leadSubmit'); if (btn) btn.disabled = !($('#leadName').value.trim().length >= 3 && validPhone($('#leadPhone').value.trim())); };
+  ['leadName', 'leadPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', syncSubmit); });
+  syncSubmit(); $('#leadIntent').addEventListener('change', syncBudgetOptions); syncBudgetOptions();
     const form = $('#leadForm');
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -2354,8 +2176,7 @@ function waLink(flat) {
 
       if (!ok) return;
 
-      // الخطوة 1 إجبارية: مفيش إرسال من غير تسجيل دخول بجوجل
-      if (!currentClient) { renderGateStep(); return; }
+      // Optional form: no sign-in needed.
 
       if (form.dataset.submitting) return; form.dataset.submitting = '1'; const btn = $('#leadSubmit');
       btn.disabled = true;
@@ -2364,220 +2185,27 @@ function waLink(flat) {
       const lead = {
         name,
         phone,
-        email: currentClient.email || '',
-        uid: currentClient.uid || '',
+        
         intent: $('#leadIntent').value,
         area: $('#leadArea').value,
         budget: $('#leadBudget').value,
-        source: 'بوابة الدخول',
+        source: 'نموذج اختياري',
         page: location.pathname
       };
 
-      let saved; try { saved = await Data.addLead(lead); } catch (err) { console.warn('lead save failed', err); form.dataset.submitting = ''; btn.disabled = false; btn.querySelector('span').textContent = 'دخول الموقع'; toast('حصلت مشكلة في حفظ بياناتك، جرّب تاني.', 'err'); return; }
-      Store.set(LEAD_KEY, {
-        name, phone, uid: currentClient.uid, email: currentClient.email || '',
-        at: Date.now(), leadId: (saved && saved.id) || null, existing: !!(saved && saved.existing)
-      });
-
-      $('#leadHello').textContent = name.split(' ')[0];
-      form.hidden = true;
-      $('#leadDone').hidden = false;
-      setTimeout(() => { closeGate(); }, 1100);
-      btn.disabled = false;
-      btn.querySelector('span').textContent = 'دخول الموقع';
-    });
-  }
-
-  /* ---------------- حركات ---------------- */
-  function setupReveal() {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    }, { threshold: .12 });
-    $$('.reveal').forEach(el => io.observe(el));
-  }
-
-  function setupCounters() {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        const el = en.target;
-        const target = parseInt(el.dataset.count, 10) || 0;
-        let cur = 0;
-        const step = Math.max(1, Math.round(target / 40));
-        const tick = () => {
-          cur = Math.min(target, cur + step);
-          el.textContent = cur + (target > 100 ? '+' : '');
-          if (cur < target) requestAnimationFrame(tick);
-        };
-        tick();
-        io.unobserve(el);
-      });
-    }, { threshold: .6 });
-    $$('[data-count]').forEach(el => io.observe(el));
-  }
-
-  function setupHeader() {
-    const header = $('#siteHeader');
-    const nav = $('#mainNav');
-    const burger = $('#burger');
-
-    const onScroll = () => {
-      header.classList.toggle('solid', window.scrollY > 40);
-      const y = window.scrollY + 120;
-      let active = 'home';
-      $$('section[id]').forEach(s => { if (s.offsetTop <= y) active = s.id; });
-      $$('#mainNav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + active));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    burger.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      burger.classList.toggle('open', open);
-      burger.setAttribute('aria-expanded', String(open));
-    });
-    $$('#mainNav a').forEach(a => a.addEventListener('click', () => {
-      nav.classList.remove('open');
-      burger.classList.remove('open');
-    }));
-  }
-
-  function setupControls() {
-    ['#fPurpose', '#fType', '#fDistrict', '#sortBy'].forEach(sel => {
-      $(sel).addEventListener('change', () => {
-        if (sel === '#fPurpose') {
-          $$('#purposeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.purpose === $(sel).value));
-        }
-        if (sel === '#fType') {
-          $$('#catChips .chip').forEach(c => c.classList.toggle('active', c.dataset.cat === $(sel).value));
-        }
-        applyFilters();
-      });
-    });
-    let t;
-    const debounced = () => { clearTimeout(t); t = setTimeout(applyFilters, 220); };
-    $('#fQuery').addEventListener('input', debounced);
-    ['#fPriceMin', '#fPriceMax', '#fAreaMin', '#fAreaMax'].forEach(sel => {
-      $(sel).addEventListener('input', debounced);
-    });
-    ['#fRoomsMin', '#fBathsMin'].forEach(sel => {
-      $(sel).addEventListener('change', applyFilters);
-    });
-    $('#advToggle').addEventListener('click', () => {
-      const panel = $('#advFilters');
-      const open = panel.hidden;
-      panel.hidden = !open;
-      $('#advToggle').classList.toggle('open', open);
-      $('#advToggle').setAttribute('aria-expanded', String(open));
-    });
-    ['#resetFilters', '#resetFiltersAdv', '#emptyReset'].forEach(sel => {
-      $(sel).addEventListener('click', resetFilters);
-    });
-    $('#searchBtn').addEventListener('click', () => {
-      applyFilters();
-      document.getElementById('flats').scrollIntoView({ behavior: 'smooth' });
-    });
-    $$('#purposeChips .chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        $$('#purposeChips .chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        $('#fPurpose').value = chip.dataset.purpose;
-        applyFilters();
-      });
-    });
-    $('#gPrev').onclick = () => slideGallery(gi - 1);
-    $('#gNext').onclick = () => slideGallery(gi + 1);
-    $$('[data-close-detail]').forEach(el => el.onclick = closeDetail);
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (!$('#detail').hidden) closeDetail();
-      }
-      if (!$('#detail').hidden) {
-        if (e.key === 'ArrowRight') slideGallery(gi - 1);
-        if (e.key === 'ArrowLeft') slideGallery(gi + 1);
-      }
-    });
-    // swipe
-    let x0 = null;
-    const gal = $('#gallery');
-    gal.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    gal.addEventListener('touchend', e => {
-      if (x0 === null) return;
-      const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 45) slideGallery(gi + (dx > 0 ? -1 : 1));
-      x0 = null;
-    });
-  }
-
-  /* ---------------- الإقلاع ---------------- */
-  async function boot() {
-    applyConfig();
-    setupHeader();
-    setupReveal();
-    setupCounters();
-    setupLeadForm();
-    setupGoogleAuth();
-    setupControls();
-
-    const { flats, source } = await Data.loadFlats();
-    ALL = flats;
-    const labels = { firebase: 'بيانات مباشرة', demo: 'بيانات تجريبية' };
-    $('#dataSource').textContent = labels[source] || '';
-
-    fillDistricts();
-    fillCategories();
-    applyFilters();
-    initMap();
-
-    // بوابة البيانات (جوجل + الفورم): بتتزامن مع حالة تسجيل الدخول
-    // في setupGoogleAuth — بتظهر لأي زائر ما كمّلش الخطوتين بحسابه
-    Data.flushLeadQueue();
-
-    // تحديث تلقائي كل 3 دقايق من قاعدة البيانات
-    if (Data.isLive()) {
-      setInterval(async () => {
-        try {
-          const r = await Data.loadFlats();
-          ALL = r.flats;
-          fillDistricts();
-          fillCategories();
-          applyFilters();
-        } catch (e) {}
-      }, 180000);
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', boot);
-})();
-
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+      let saved; try { saved = await Data.addLead(lead); } catch (err) { console.warn('lead save failed', err); form.dataset.submitting = ''; btn.disabled = false; btn.querySelector('span').textContent = 'ابعت بياناتي'; toast('حصلت مشكلة في حفظ بياناتك، جرّب تاني.', 'err'); return; }
+      Store.set('sa_optional_lead', { name, phone, at: Date.now(), leadId: (saved && saved.id) || null });
+    const hello = $('#leadHello'); if (hello) hello.textContent = name.split(' ')[0];
+    form.hidden = true;
+    const done = $('#leadDone'); if (done) done.hidden = false;
+    setTimeout(() => { form.reset(); }, 3000);
+    btn.disabled = false;
+    const span = btn.querySelector('span'); if (span) span.textContent = 'ابعت بياناتي';
+    delete form.dataset.submitting;
   });
 }
-</script>
-<script>
-(function () {
-  var btn = document.getElementById('installAppBtn');
-  if (!btn) return;
-  var deferred = null;
-  var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (installed) return;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferred = e;
-    btn.hidden = false;
-  });
-  btn.addEventListener('click', function () {
-    if (!deferred) return;
-    deferred.prompt();
-    deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
-  });
-  window.addEventListener('appinstalled', function () { btn.hidden = true; deferred = null; });
+setupLeadSection();
+setupLeadForm();
 })();
 </script>
 </body>
@@ -2593,4 +2221,4 @@ if ('serviceWorker' in navigator) {
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
 <!-- site-fixes v17 only -->
-<script src="site-fixes.js?v=25" defer></script>
+<script src="site-fixes.js?v=26" defer></script>
