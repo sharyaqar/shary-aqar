@@ -483,3 +483,9 @@ function watch(el,card,delay){if(!el||el.dataset.saWatch)return;el.dataset.saWat
 function scan(){document.querySelectorAll('main section,section[id],.sec-head,.feature,.service-card,.area-chip').forEach(function(el,i){watch(el,false,0);});document.querySelectorAll('#flatsGrid article').forEach(function(el,i){watch(el,true,(i%8)*65);});document.querySelectorAll('.sa-d img,#detailModal img,.modal img').forEach(function(img){if(img.dataset.saSrc!==img.src){img.dataset.saSrc=img.src;img.classList.remove('sa-img-in');void img.offsetWidth;img.classList.add('sa-img-in');}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);scan();setInterval(scan,900);
 })();
+
+/* v38: unit-detail gallery image transition. */
+(function(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;function scan(){document.querySelectorAll('.sa-d-car>img').forEach(function(img){if(img.dataset.saSrc!==img.src){img.dataset.saSrc=img.src;img.classList.remove('sa-img-in');void img.offsetWidth;img.classList.add('sa-img-in');}});}scan();setInterval(scan,600);})();
+
+/* v38b: about/terms page-hero heading contrast (white on navy). */
+(function(){var st=document.createElement('style');st.id='sa-v38-hero-contrast';st.textContent='.page-hero h1{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.35)}.page-hero p{color:#E6EEF7!important}.page-hero .breadcrumb,.page-hero .breadcrumb a,.page-hero .breadcrumb span{color:#CBD8E8!important}.page-hero .breadcrumb a:hover{color:#F7941E!important}';document.head.appendChild(st);})();
