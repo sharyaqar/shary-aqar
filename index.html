@@ -1140,8 +1140,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <h3>تمام، وصلتنا بياناتك</h3>
       <p>أهلًا <b id="leadHello">بيك</b>، وصلت بياناتك للإدارة وهنكلمك بالوحدات اللي تناسبك. كمّل تصفح الموقع عادي.</p>
     </div>
-  </div>
-</div>
+      </div>
+    </section>
 
 <!-- ===================== تفاصيل الوحدة ===================== -->
 <div class="detail" id="detail" hidden>
@@ -1185,7 +1185,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="detail-code">كود الوحدة: <b id="dCode"></b></p>
     </div>
   </div>
-</section>
+    </div>
 
 <div id="toast" class="toast"></div>
 
@@ -1713,13 +1713,7 @@ const Data = (function () {
     return true;
   }
 
-  async function flushLeadQueue() {
-    if (typeof e !== 'undefined' && e && e.code === 'permission-denied') throw e; const q = Store.get('aqar_lead_queue', []);
-    if (!q.length || !auth.currentUser) return;
-    const left = [];
-    for (const lead of q) {
-      try {
-        if (lead.uid && lead.uid !== auth.currentUser.uid) { left.push(lead); continue; } await saveLeadOnce(Object.assign({}, lead, { uid: auth.currentUser.uid, email: auth.currentUser.email }));
+  async function flushLeadQueue() { const q = leadQueue(); if (!q.length) return; const left = []; for (const lead of q) { try { await saveLeadOnce(lead); } catch (e) { left.push(lead); } } Store.set('aqar_lead_queue', left); } await saveLeadOnce(Object.assign({}, lead, { uid: auth.currentUser.uid, email: auth.currentUser.email }));
       } catch (e) { left.push(lead); }
     }
     Store.set('aqar_lead_queue', left);
