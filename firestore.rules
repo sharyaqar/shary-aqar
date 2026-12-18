@@ -1,13 +1,13 @@
 rules_version = '2';
 
-// SHARY AQAR — قواعد أمان Firestore (المشروع الجديد shary-aqar)
-// الإدارة: sharyaqar@gmail.com بس. بيانات العملاء (leads) مش مقروءة لأي حد تاني.
-// properties: قراءة عامة، وكتابة لإيميلات الإدارة بس
-// leads: إنشاء بعد تسجيل الدخول بجوجل بس (إجباري بطلب كريم)،
-// بتحقق من الحقول وربط uid والإيميل بالحساب المسجل.
-// منع التكرار: صاحب الحساب يقدر يقرأ ويعدّل طلبه هو بس (بنفس uid أو الإيميل)
-// عشان الموقع يلاقي الطلب القديم ويحدّثه بدل ما يعمل طلب جديد كل مرة.
-// الحذف للإدارة بس.
+// SHARY AQAR — Firestore security rules (project shary-aqar)
+// Admin: sharyaqar@gmail.com only. Lead data is readable only by the admin.
+// properties: public read, admin write.
+// leads: OPTIONAL voluntary form inside the site. The site is open to
+// everyone with NO Google sign-in gate for clients, so anyone may CREATE
+// a validated lead without signing in. Google sign-in is admin-only
+// (admin.html). Leads are not publicly readable, updatable or deletable;
+// they appear in the admin list and are sent to Telegram by the site.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -22,28 +22,33 @@ service cloud.firestore {
 
     function isLeadOwner() {
       return request.auth != null
-        && (resource.data.uid == request.auth.uid
-            || resource.data.email == request.auth.token.email);
+        && (('uid' in resource.data && resource.data.uid == request.auth.uid)
+          || ('email' in resource.data && resource.data.email == request.auth.token.email));
     }
 
     function validLead(d) {
-      return d.keys().hasAll(['name', 'phone', 'email', 'uid'])
+      return d.keys().hasOnly(['name', 'phone', 'intent', 'area', 'budget',
+            'source', 'page', 'status', 'created', 'createdAt', 'uid', 'email'])
+        && d.keys().hasAll(['name', 'phone'])
         && isStr(d.name, 100)
         && d.name.size() >= 2
-        && isStr(d.phone, 20)
-        && d.phone.size() >= 7
-        && isStr(d.email, 200)
-        && isStr(d.uid, 128)
+        && d.phone is string
+        && d.phone.matches('^01[0125][0-9]{8}$')
         && (!('intent' in d) || isStr(d.intent, 100))
         && (!('area' in d) || isStr(d.area, 100))
         && (!('budget' in d) || isStr(d.budget, 100))
         && (!('source' in d) || isStr(d.source, 100))
         && (!('page' in d) || isStr(d.page, 200))
+        && (!('status' in d) || d.status == 'new')
         && (!('created' in d) || isStr(d.created, 40))
-        && (!('createdAt' in d) || d.createdAt is timestamp);
+        && (!('createdAt' in d) || d.createdAt is timestamp && d.createdAt <= request.time)
+        && (!('uid' in d) || d.uid == ''
+            || (request.auth != null && d.uid == request.auth.uid))
+        && (!('email' in d) || d.email == ''
+            || (request.auth != null && d.email == request.auth.token.email));
     }
 
-    // ---------- الوحدات العقارية ----------
+    // ---------- Properties ----------
     match /properties/{propertyId} {
       allow read: if true;
       allow create, update: if isAdmin()
@@ -57,35 +62,28 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ---------- طلبات العملاء ----------
+    // ---------- Client leads (optional form, no sign-in) ----------
     match /leads/{leadId} {
-      allow create: if
-        request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.keys().hasOnly(
-            ['name', 'phone', 'email', 'uid', 'intent', 'area', 'budget', 'source', 'page', 'created', 'createdAt'])
-        && validLead(request.resource.data)
-        && (!('createdAt' in request.resource.data)
-            || request.resource.data.createdAt == request.time);
-      // get: صاحب الطلب بس. resource == null يعني لسه مفيش طلب برقم uid ده،
-      // والموقع بيتحقق من كده قبل ما يقرر يعرض الفورم أو ينشئ الطلب.
+      // Voluntary submission: validated create only, no account needed.
+      allow create: if validLead(request.resource.data);
+      // Admin list reads everything; a legacy signed-in owner can read
+      // only their own old lead. No public read.
       allow get: if isAdmin()
         || (request.auth != null && (resource == null || isLeadOwner()));
-      // list: الاستعلامات المقيّدة بـ uid أو إيميل صاحب الحساب بس (البحث عن طلب قديم).
       allow list: if isAdmin() || isLeadOwner();
-      // update: الإدارة، أو صاحب الطلب في حقول الفورم بس مع تثبيت uid والإيميل.
+      // Admin manages leads; a legacy owner may update only form fields
+      // of their own lead, keeping uid/email unchanged.
       allow update: if isAdmin()
         || (isLeadOwner()
-            && request.resource.data.uid == resource.data.uid
-            && request.resource.data.email == resource.data.email
-            && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['name', 'phone', 'intent', 'area', 'budget', 'source', 'page'])
-            && validLead(request.resource.data));
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name', 'phone', 'intent', 'area', 'budget', 'source', 'page'])
+          && validLead(request.resource.data));
       allow delete: if isAdmin();
     }
 
-    // أي حاجة تانية ممنوعة
+    // ---------- Everything else is denied ----------
     match /{document=**} {
       allow read, write: if false;
     }
